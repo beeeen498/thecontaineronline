@@ -1,6 +1,7 @@
 'use client';
 
 import { AiFillInstagram, AiFillFacebook } from 'react-icons/ai';
+import { INSTAGRAM_URL, FACEBOOK_URL } from '@/lib/socialLinks';
 import { IoLogoWhatsapp } from 'react-icons/io';
 import { useLanguage } from '@/contexts/LanguageContext';
 import './Hero.scss';
@@ -29,12 +30,12 @@ export default function Hero() {
         <div className="hero__socials">
           <ul className="hero__socials-list">
             <li>
-              <a href="https://www.instagram.com/thecontainer.online/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                 <AiFillInstagram size={30} />
               </a>
             </li>
             <li>
-              <a href="" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+              <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
                 <AiFillFacebook size={30} />
               </a>
             </li>
