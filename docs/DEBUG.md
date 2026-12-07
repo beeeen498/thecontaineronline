@@ -2,6 +2,13 @@
 
 One entry per bug fixed: symptom, error, cause, fix, lesson. Newest first.
 
+## 2026-12-07: email and phone jumbled while typing in Hebrew
+- **Symptom:** in the Hebrew contact form, `+972-55-…` and `name@site.com` showed in the wrong order while typing.
+- **Error:** none.
+- **Cause:** the inputs were `dir="rtl"` in Hebrew; numbers and addresses are left-to-right text.
+- **Fix:** `dir="ltr"` on email and phone, with `text-align: right` in the Hebrew form so they still line up (same as checkout).
+- **Lesson:** emails, phone numbers, URLs and codes are always `dir="ltr"`, whatever the page language.
+
 ## 2026-12-07: decimal prices would be charged rounded
 - **Symptom:** (not yet seen, all prices are whole) a ₪49.90 item would be charged ₪50 while the order said ₪49.90.
 - **Error:** none.

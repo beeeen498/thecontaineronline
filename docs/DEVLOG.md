@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: contact form fixes (#24)
+- **What:** email and phone are typed left-to-right in Hebrew too (`@` and `+972-` no longer jumble) while still lining up on the right; every field has a screen-reader name and autofill hint (`name`/`tel`/`email`); errors are linked to their field (`aria-invalid`, `aria-describedby`); the button says "Sending…"/"שולח…" instead of "..."; "sent" is announced; visible focus ring.
+- **Files:** `ContactUs.jsx`, `ContactUs.scss`, `translations/index.js`, `e2e/contact-form.spec.js`.
+- **Why:** Hebrew visitors couldn't read back what they typed; keyboard and screen-reader users couldn't tell where they were.
+
 ## 2026-12-07: account forms work like real forms (#23)
 - **What:** Login, Register, Reset, New password and the Account settings blocks are real `<form>`s: Enter submits and password managers recognise them. Labels are linked to inputs (`htmlFor`/`id`, `name`); email fields type left-to-right with no spellcheck; inputs are 16px so iPhone no longer zooms in; errors are announced (`role="alert"`); "Show password" has a Hebrew label.
 - **Files:** `src/components/account/*/*.jsx` + `.scss`, `e2e/account-forms.spec.js`.

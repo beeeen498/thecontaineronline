@@ -69,6 +69,30 @@
     }
   }
 
+  // Email and phone are typed left-to-right but still line up with
+  // the rest of the Hebrew form
+  &--rtl input[dir="ltr"] {
+    text-align: right;
+  }
+
+  // Visible focus ring (all: unset above removes the browser's own)
+  &__form input:focus-visible,
+  &__form textarea:focus-visible,
+  &__btn:focus-visible {
+    outline: 2px solid $color-black;
+    outline-offset: 2px;
+  }
+
+  // Read out by screen readers only
+  &__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   // ─── Error ────────────────────────────────────────────
   &__error {
     color: $color-error;

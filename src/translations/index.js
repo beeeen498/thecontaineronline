@@ -56,6 +56,7 @@ export const translations = {
       email: "Email",
       message: "Your Message",
       send: "SEND",
+      sending: "SENDING…",
       sent: "SENT!",
       errors: {
         fullName: "Full name is required.",
@@ -184,6 +185,7 @@ export const translations = {
       email: "אימייל",
       message: "ההודעה שלך",
       send: "שלח",
+      sending: "שולח…",
       sent: "ההודעה נשלחה!",
       errors: {
         fullName: "שדה שם מלא חובה.",
