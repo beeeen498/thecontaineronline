@@ -21,7 +21,7 @@ jobs:
     env:
       HAS_SHOPIFY: ${{ secrets.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v4 # uses the pnpm version from package.json
 
