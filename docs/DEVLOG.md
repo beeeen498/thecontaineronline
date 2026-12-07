@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: cart drawer: Escape, scrolling, touch targets (#25)
+- **What:** the drawer is a dialog: opening moves focus to its close button, Escape closes it and focus returns to the cart icon; while closed it is `inert` (Tab can't reach its hidden buttons). Scrolling the item list no longer scrolls the page behind. +/− buttons are 32px with a 44px touch area; close and remove buttons have 44px touch areas. Full visible height on phones (`100dvh`). Hebrew labels for every icon button. The "No more in stock" style now applies (it was nested wrongly in the SCSS).
+- **Files:** `CartDrawer.jsx`, `CartDrawer.scss`, `e2e/cart-drawer.spec.js`.
+- **Why:** keyboard users couldn't close it; on phones the buttons were too small to tap reliably.
+
 ## 2026-12-07: contact form fixes (#24)
 - **What:** email and phone are typed left-to-right in Hebrew too (`@` and `+972-` no longer jumble) while still lining up on the right; every field has a screen-reader name and autofill hint (`name`/`tel`/`email`); errors are linked to their field (`aria-invalid`, `aria-describedby`); the button says "Sending…"/"שולח…" instead of "..."; "sent" is announced; visible focus ring.
 - **Files:** `ContactUs.jsx`, `ContactUs.scss`, `translations/index.js`, `e2e/contact-form.spec.js`.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import imageLoader from "@/lib/imageLoader";
 import Link from "next/link";
@@ -31,6 +31,26 @@ export default function CartDrawer() {
   const isHebrew = language === "Hebrew";
   const isEnglish = !isHebrew;
   const router = useRouter();
+
+  // ─── Open/close: Escape, focus in and back ────────────
+  // While open, the drawer acts as a dialog: focus moves to its close
+  // button, Escape closes it, and focus returns to where it was
+  // (usually the cart icon). While closed it is `inert`, so Tab
+  // can't reach its hidden buttons.
+  const closeButtonRef = useRef(null);
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const previousFocus = document.activeElement;
+    closeButtonRef.current?.focus();
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") closeDrawer();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, [isDrawerOpen, closeDrawer]);
 
   // ─── Track which lines hit their stock limit ──────────
   const [maxedOutLines, setMaxedOutLines] = useState({});
@@ -78,21 +98,27 @@ export default function CartDrawer() {
       <div
         className={`cart-drawer__overlay ${isDrawerOpen ? "cart-drawer__overlay--open" : ""}`}
         onClick={closeDrawer}
+        aria-hidden="true"
       />
 
       {/* ─── Panel ────────────────────────────────────────── */}
       <div
         className={`cart-drawer ${isDrawerOpen ? "cart-drawer--open" : ""} ${isHebrew ? "cart-drawer--rtl" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-drawer-title"
+        inert={!isDrawerOpen || undefined}
       >
         {/* ─── Header ───────────────────────────────────── */}
         <div className="cart-drawer__header">
-          <h2 className="cart-drawer__title">
+          <h2 className="cart-drawer__title" id="cart-drawer-title">
             {isHebrew ? "עגלת קניות" : "Shopping Cart"}
           </h2>
           <button
+            ref={closeButtonRef}
             className="cart-drawer__close"
             onClick={closeDrawer}
-            aria-label="Close cart"
+            aria-label={isHebrew ? "סגירת העגלה" : "Close cart"}
           >
             <IoMdClose size={24} />
           </button>
@@ -184,17 +210,17 @@ export default function CartDrawer() {
                             handleDecrease(line.id, line.quantity - 1)
                           }
                           disabled={isLoading || line.quantity <= 1}
-                          aria-label="Decrease quantity"
+                          aria-label={isHebrew ? "הפחתת כמות" : "Decrease quantity"}
                         >
                           <FiMinus size={14} />
                         </button>
-                        <span>{line.quantity}</span>
+                        <span aria-label={isHebrew ? `כמות: ${line.quantity}` : `Quantity: ${line.quantity}`}>{line.quantity}</span>
                         <button
                           onClick={() =>
                             handleIncrease(line.id, line.quantity + 1)
                           }
                           disabled={isLoading || atStockLimit}
-                          aria-label="Increase quantity"
+                          aria-label={isHebrew ? "הוספת כמות" : "Increase quantity"}
                           title={
                             atStockLimit
                               ? isHebrew
@@ -209,7 +235,7 @@ export default function CartDrawer() {
 
                       {/* ─── Max Stock Message ─────────── */}
                       {isMaxedOut && (
-                        <p className="cart-drawer__max-stock">
+                        <p className="cart-drawer__max-stock" role="status">
                           {isHebrew ? "אין יותר במלאי" : "No more in stock"}
                         </p>
                       )}
@@ -220,7 +246,7 @@ export default function CartDrawer() {
                       className="cart-drawer__item-remove"
                       onClick={() => removeItem(line.id)}
                       disabled={isLoading}
-                      aria-label="Remove item"
+                      aria-label={isHebrew ? "הסרת הפריט" : "Remove item"}
                     >
                       <FiTrash2 size={18} />
                     </button>

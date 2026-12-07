@@ -2,6 +2,13 @@
 
 One entry per bug fixed: symptom, error, cause, fix, lesson. Newest first.
 
+## 2026-12-07: "No more in stock" message had no style
+- **Symptom:** the message showed in the default font/size instead of small grey italics.
+- **Error:** none.
+- **Cause:** `&__max-stock` was nested inside `&__quantity` in `CartDrawer.scss`, so it compiled to `.cart-drawer__quantity__max-stock`, a class nothing uses.
+- **Fix:** moved it up one level (`.cart-drawer__max-stock`).
+- **Lesson:** in BEM + SCSS, `&__x` inside another `&__y` doubles the element name; keep elements at the block's level.
+
 ## 2026-12-07: email and phone jumbled while typing in Hebrew
 - **Symptom:** in the Hebrew contact form, `+972-55-…` and `name@site.com` showed in the wrong order while typing.
 - **Error:** none.
