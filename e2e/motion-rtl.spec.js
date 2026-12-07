@@ -20,14 +20,17 @@ test.describe("Hebrew gallery", () => {
     // find a product with several photos (only those have arrows)
     await page.goto("/fashion");
     const hrefs = await page.locator("a.card").evaluateAll((as) => as.slice(0, 12).map((a) => a.getAttribute("href")));
-    const prev = page.locator(".item-page__arrow--prev");
+    // .first(): while a page streams in, Next.js can briefly hold two copies
+    const prev = page.locator(".item-page__arrow--prev").first();
+    const next = page.locator(".item-page__arrow--next").first();
     for (const href of hrefs) {
-      await page.goto(href);
+      await page.goto(href, { waitUntil: "load" });
+      await page.locator(".item-page__name").first().waitFor();
       if (await prev.count()) break;
     }
     test.skip((await prev.count()) === 0, "no product with several photos among the first 12");
     const prevBox = await prev.boundingBox();
-    const nextBox = await page.locator(".item-page__arrow--next").boundingBox();
+    const nextBox = await next.boundingBox();
     expect(prevBox.x).toBeGreaterThan(nextBox.x);
   });
 });
