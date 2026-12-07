@@ -267,27 +267,27 @@ export default function CheckoutPage() {
 
   if (!isRestored) {
     return (
-      <main className={pageClass}>
+      <div className={pageClass}>
         <p className="checkout__status">{t.loading}</p>
-      </main>
+      </div>
     );
   }
 
   if (lines.length === 0) {
     return (
-      <main className={pageClass}>
+      <div className={pageClass}>
         <div className="checkout__empty">
           <p className="checkout__status">{t.emptyCart}</p>
           <Link href="/" className="checkout__btn checkout__btn--secondary">
             {t.backToShop}
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className={pageClass}>
+    <div className={pageClass}>
       <h1 className="checkout__title">{t.title}</h1>
 
       <div className="checkout__layout">
@@ -390,6 +390,6 @@ export default function CheckoutPage() {
           </div>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }

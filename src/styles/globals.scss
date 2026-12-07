@@ -33,6 +33,38 @@ body {
   color: $color-text-primary;
 }
 
+// ─── Keyboard focus ───────────────────────────────────────────
+// A visible ring on whatever the keyboard is on. Many buttons use
+// `all: unset`, which removes the browser's ring, so this one wins
+// (!important). `auto` = the browser's own two-tone ring, visible on
+// light and dark backgrounds. Only for keyboard use (:focus-visible).
+:where(a, button, [role="button"], [tabindex], summary, select):focus-visible {
+  outline: 2px auto !important;
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none; // the skip link's target, focused by script only
+}
+
+// "Skip to content": first thing Tab reaches; hidden until focused
+.skip-link {
+  position: fixed;
+  top: $spacing-sm;
+  inset-inline-start: $spacing-sm;
+  z-index: 10000;
+  padding: $spacing-sm $spacing-md;
+  background-color: $color-black;
+  color: $color-white;
+  font-family: var(--font-body), $font-body;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
 // ─── Layout ───────────────────────────────────────────────────
 .top-bar {
   position: fixed;

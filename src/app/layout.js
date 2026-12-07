@@ -95,8 +95,13 @@ export default async function RootLayout({ children }) {
           <CartProvider>
             <CustomerProvider>
               <LanguageGate>
+                <a href="#main-content" className="skip-link">
+                  {isHebrew ? "דלג לתוכן" : "Skip to content"}
+                </a>
                 <TopBar />
-                <main className="main-content">{children}</main>
+                <main id="main-content" className="main-content" tabIndex={-1}>
+                  {children}
+                </main>
                 <Footer />
                 <CookieConsent />
                 <CartDrawer />

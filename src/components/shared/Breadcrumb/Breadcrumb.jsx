@@ -15,7 +15,7 @@ export default function Breadcrumb({ items }) {
   return (
     <nav
       className={`breadcrumb ${isHebrew ? 'breadcrumb--rtl' : ''}`}
-      aria-label="breadcrumb"
+      aria-label={isHebrew ? 'נתיב ניווט' : 'Breadcrumb'}
     >
       <ol className="breadcrumb__list">
         {items.map((item, idx) => {
@@ -23,13 +23,13 @@ export default function Breadcrumb({ items }) {
           return (
             <li key={idx} className="breadcrumb__item">
               {isLast ? (
-                <span className="breadcrumb__current">{item.label}</span>
+                <span className="breadcrumb__current" aria-current="page">{item.label}</span>
               ) : (
                 <>
                   <Link href={item.href} className="breadcrumb__link">
                     {item.label}
                   </Link>
-                  <span className="breadcrumb__separator">
+                  <span className="breadcrumb__separator" aria-hidden="true">
                     {isHebrew ? '\\' : '/'}
                   </span>
                 </>

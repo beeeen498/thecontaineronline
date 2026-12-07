@@ -2,14 +2,13 @@
 
 import Image from "next/image";
 import imageLoader from "@/lib/imageLoader";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useTranslations } from "@/hooks/useTranslations";
 import { useCart } from "@/contexts/CartContext";
 import "./Card.scss";
 
 // ─── Card ─────────────────────────────────────────────────────
 export default function Card({ item }) {
-  const router = useRouter();
   const t = useTranslations();
   const { cart } = useCart();
 
@@ -20,12 +19,8 @@ export default function Card({ item }) {
     ({ node }) => node.merchandise.id === item.variantId,
   );
 
-  const handleClick = () => {
-    router.push(`/item/${item.handle}`);
-  };
-
   return (
-    <div className="card" onClick={handleClick}>
+    <Link href={`/item/${item.handle}`} className="card">
       {/* ─── Image ──────────────────────────────────────── */}
       <div className="card__image-wrapper">
         <Image
@@ -49,6 +44,6 @@ export default function Card({ item }) {
         <h2 className="card__name">{item.title}</h2>
         <p className="card__price">{item.price}</p>
       </div>
-    </div>
+    </Link>
   );
 }

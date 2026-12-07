@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import './Article.scss';
 
 // ─── Article ──────────────────────────────────────────────────
@@ -9,14 +9,8 @@ import './Article.scss';
 // Clicking navigates to the full article page
 
 export default function Article({ id, title, imagePath, copyright }) {
-  const router = useRouter();
-
-  const handleClick = () => {
-    router.push(`/info/article/${id}`);
-  };
-
   return (
-    <div className="article" onClick={handleClick}>
+    <Link href={`/info/article/${id}`} className="article">
 
       {/* ─── Image ──────────────────────────────────────── */}
       <div className="article__image-wrapper">
@@ -33,6 +27,6 @@ export default function Article({ id, title, imagePath, copyright }) {
       {/* ─── Title ──────────────────────────────────────── */}
       <h3 className="article__title">{title}</h3>
 
-    </div>
+    </Link>
   );
 }

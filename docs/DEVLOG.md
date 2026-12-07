@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: keyboard access part A: links, focus, skip link (#26)
+- **What:** product and article cards are real links (keyboard, Cmd/middle-click opens a new tab, prefetch). A visible focus ring for keyboard users site-wide. "Skip to content" is the first Tab stop. The current page is marked (`aria-current`) in the menu, breadcrumb and pagination; pagination buttons have names. Checkout and Account no longer have a second `<main>` inside the layout's.
+- **Files:** `Card.jsx/.scss`, `Article.jsx/.scss`, `src/app/layout.js`, `globals.scss`, `Nav.jsx`, `Breadcrumb.jsx`, `Pagination.jsx`, `CheckoutPage.jsx`, `AccountPage.jsx`, `e2e/keyboard.spec.js`.
+- **Why:** keyboard and screen-reader users couldn't open products or see where they were; part of Israeli accessibility compliance.
+
 ## 2026-12-07: cart drawer: Escape, scrolling, touch targets (#25)
 - **What:** the drawer is a dialog: opening moves focus to its close button, Escape closes it and focus returns to the cart icon; while closed it is `inert` (Tab can't reach its hidden buttons). Scrolling the item list no longer scrolls the page behind. +/− buttons are 32px with a 44px touch area; close and remove buttons have 44px touch areas. Full visible height on phones (`100dvh`). Hebrew labels for every icon button. The "No more in stock" style now applies (it was nested wrongly in the SCSS).
 - **Files:** `CartDrawer.jsx`, `CartDrawer.scss`, `e2e/cart-drawer.spec.js`.
