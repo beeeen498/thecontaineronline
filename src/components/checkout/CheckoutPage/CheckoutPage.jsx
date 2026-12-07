@@ -8,6 +8,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useCustomer } from "@/contexts/CustomerContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { createHypPayment } from "@/app/actions/createHypPayment";
+import Turnstile from "@/components/shared/Turnstile/Turnstile";
 import { COUNTRY_CODES } from "@/lib/countries";
 import {
   MAX_LENGTH,
@@ -17,6 +18,9 @@ import {
 } from "@/lib/checkoutDetails";
 import "./CheckoutPage.scss";
 import { formatPrice, currencyFor } from "@/lib/price";
+
+// Cloudflare Turnstile site key (public). Not set → no human check.
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 // ─── Text ─────────────────────────────────────────────────────
 const TEXT = {
@@ -45,6 +49,8 @@ const TEXT = {
     invalid: "Please check this field",
     fixErrors: "Please check the highlighted fields.",
     failed: "Couldn't start checkout. Please try again or contact us.",
+    captcha: "Please complete the security check above the Pay button.",
+    rateLimited: "Too many tries. Please wait a few minutes and try again.",
     emptyCart: "Your cart is empty.",
     backToShop: "Back to the shop",
     loading: "Loading...",
@@ -74,6 +80,8 @@ const TEXT = {
     invalid: "נא לבדוק את השדה",
     fixErrors: "נא לבדוק את השדות המסומנים.",
     failed: "לא ניתן להתחיל את התשלום כרגע. נסו שוב או צרו קשר.",
+    captcha: "נא להשלים את בדיקת האבטחה שמעל כפתור התשלום.",
+    rateLimited: "יותר מדי ניסיונות. נא להמתין כמה דקות ולנסות שוב.",
     emptyCart: "העגלה שלך ריקה.",
     backToShop: "חזרה לחנות",
     loading: "טוען...",
@@ -123,6 +131,10 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Turnstile tokens are single-use: bumping `turnstileKey` re-mounts
+  // the widget for a fresh token after each try.
+  const [turnstileToken, setTurnstileToken] = useState(null);
+  const [turnstileKey, setTurnstileKey] = useState(0);
 
   // ─── Defaults (adjusted during render, not in an effect) ──
   // Hebrew shoppers start with Israel selected; a logged-in
@@ -209,6 +221,10 @@ export default function CheckoutPage() {
       setFormError(t.fixErrors);
       return;
     }
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setFormError(t.captcha);
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -216,6 +232,7 @@ export default function CheckoutPage() {
         cartId: cart.id,
         language,
         details: form,
+        turnstileToken,
       });
       if (result.success) {
         window.location.href = result.paymentUrl;
@@ -224,6 +241,10 @@ export default function CheckoutPage() {
       if (result.error === "invalid_details") {
         setErrors(result.fields || {});
         setFormError(t.fixErrors);
+      } else if (result.error === "captcha") {
+        setFormError(t.captcha);
+      } else if (result.error === "rate_limited") {
+        setFormError(t.rateLimited);
       } else {
         console.error("Checkout error:", result.error);
         setFormError(t.failed);
@@ -232,6 +253,8 @@ export default function CheckoutPage() {
       console.error("Checkout error:", error);
       setFormError(t.failed);
     }
+    setTurnstileToken(null);
+    setTurnstileKey((k) => k + 1);
     setIsSubmitting(false);
   };
 
@@ -332,6 +355,13 @@ export default function CheckoutPage() {
             {needsRegion(form.country) && field("region")}
             {field("zip", { ltr: true })}
           </div>
+
+          <Turnstile
+            key={turnstileKey}
+            siteKey={TURNSTILE_SITE_KEY}
+            language={language}
+            onToken={setTurnstileToken}
+          />
 
           {formError && (
             <p className="checkout__form-error" role="alert">

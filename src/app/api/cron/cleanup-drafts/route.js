@@ -11,6 +11,10 @@ import { listOldPendingDrafts, deleteDraftOrder } from "@/lib/shopifyAdmin";
 import { cutoffDate, isAbandonedCheckout } from "@/lib/draftCleanup";
 
 export const dynamic = "force-dynamic"; // run on every call, never cached
+export const maxDuration = 60; // seconds Vercel lets this run
+
+// Stop deleting a little before Vercel's limit; the rest go tomorrow.
+const TIME_BUDGET_MS = 50 * 1000;
 
 function authorized(header, secret) {
   const a = Buffer.from(header || "");
@@ -37,9 +41,12 @@ export async function GET(request) {
     return Response.json({ error: "shopify_failed" }, { status: 502 });
   }
 
+  const started = Date.now();
+  const toDelete = candidates.filter((d) => isAbandonedCheckout(d, cutoff));
   const deleted = [];
   const failed = [];
-  for (const draft of candidates.filter((d) => isAbandonedCheckout(d, cutoff))) {
+  for (const draft of toDelete) {
+    if (Date.now() - started > TIME_BUDGET_MS) break;
     try {
       await deleteDraftOrder(draft.id);
       deleted.push(draft.name);
@@ -49,6 +56,10 @@ export async function GET(request) {
     }
   }
 
-  console.log(`Draft clean-up: deleted ${deleted.length} (${deleted.join(", ") || "none"}), failed ${failed.length}`);
-  return Response.json({ deleted, failed }, { status: failed.length ? 207 : 200 });
+  const left = toDelete.length - deleted.length - failed.length;
+  console.log(
+    `Draft clean-up: deleted ${deleted.length} (${deleted.join(", ") || "none"}), failed ${failed.length}` +
+      (left ? `, ${left} left for tomorrow (out of time)` : ""),
+  );
+  return Response.json({ deleted, failed, left }, { status: failed.length ? 207 : 200 });
 }

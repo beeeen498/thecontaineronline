@@ -158,22 +158,31 @@ export async function completeDraftOrder(id, { note }) {
 }
 
 // ─── Abandoned checkouts ──────────────────────────────────────
-// Open "hyp-pending" drafts created before `before` (a Date). Shopify's
-// search narrows the list; src/lib/draftCleanup.js checks each again.
-export async function listOldPendingDrafts(before, { limit = 50 } = {}) {
-  const data = await adminRequest(
-    `query oldPendingDrafts($query: String!, $first: Int!) {
-      draftOrders(first: $first, query: $query, sortKey: CREATED_AT) {
-        nodes { id name status tags createdAt }
-      }
-    }`,
-    {
-      first: limit,
-      // whole days: Shopify's search is coarse, the exact time is checked in code
-      query: `tag:hyp-pending AND status:open AND created_at:<${before.toISOString().slice(0, 10)}`,
-    },
-  );
-  return data.draftOrders.nodes;
+// All open "hyp-pending" drafts created before `before` (a Date), read
+// 250 at a time (Shopify's page limit). Shopify's search narrows the
+// list; src/lib/draftCleanup.js checks each again.
+export async function listOldPendingDrafts(before) {
+  const drafts = [];
+  let after = null;
+  do {
+    const data = await adminRequest(
+      `query oldPendingDrafts($query: String!, $after: String) {
+        draftOrders(first: 250, after: $after, query: $query, sortKey: CREATED_AT) {
+          nodes { id name status tags createdAt }
+          pageInfo { hasNextPage endCursor }
+        }
+      }`,
+      {
+        after,
+        // whole days: Shopify's search is coarse, the exact time is checked in code
+        query: `tag:hyp-pending AND status:open AND created_at:<${before.toISOString().slice(0, 10)}`,
+      },
+    );
+    drafts.push(...data.draftOrders.nodes);
+    const { hasNextPage, endCursor } = data.draftOrders.pageInfo;
+    after = hasNextPage ? endCursor : null;
+  } while (after);
+  return drafts;
 }
 
 export async function deleteDraftOrder(id) {

@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: checkout bot protection
+- **What:** checkout now needs Cloudflare's "are you human" check (same as the contact form) and allows 5 checkouts per visitor per 10 minutes, checked before any Shopify draft order is created. The daily draft clean-up now reads all old drafts (250 per page) instead of the first 50, stops after 50 s and logs how many are left.
+- **Files:** `src/lib/rateLimit.js` (+ test, now shared with the contact form), `src/app/actions/createHypPayment.js`, `src/app/actions/sendEmail.js`, `src/components/checkout/CheckoutPage/CheckoutPage.jsx`, `src/lib/shopifyAdmin.js`, `src/app/api/cron/cleanup-drafts/route.js`, `e2e/checkout-bot-check.spec.js`, README.
+- **Why:** security review: every click on "Pay" created a Shopify draft order, so a bot could flood Shopify with fake drafts.
+
 ## 2026-12-07: dependency updates (#10)
 - **What:** Next.js 16.4.6 → 16.5.0 (+ eslint-config-next), resend → 6.42.0, @shopify/storefront-api-client 1 → 2 (types-only major change; this project is JavaScript), GitHub Actions checkout v7, setup-node v7, pnpm/action-setup v6 (supports pnpm 11). Replaces Dependabot PRs #1–#4 and #29, which didn't rebase.
 - **Files:** `package.json`, `pnpm-lock.yaml`, `.github/workflows/ci.yml`.

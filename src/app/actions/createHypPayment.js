@@ -1,11 +1,13 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getCart, getVariantPricing, getCustomer } from "@/lib/shopifyQueries";
 import { createDraftOrder } from "@/lib/shopifyAdmin";
 import { validateCheckoutDetails } from "@/lib/checkoutDetails";
 import { CUSTOMER_COOKIE } from "@/lib/session";
 import { toMoney, toHypAmount } from "@/lib/price";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { clientIp, createRateLimiter } from "@/lib/rateLimit";
 
 const HYP_BASE_URL = "https://pay.hyp.co.il/p/";
 // Where Hyp sends the customer back. Override with SITE_URL in
@@ -22,6 +24,12 @@ const CURRENCIES = {
   ILS: { coin: "1", priceKey: "israelPrice" },
   USD: { coin: "2", priceKey: "globalPrice" },
 };
+
+// ─── Bot protection ───────────────────────────────────────────
+// Every checkout creates a Shopify draft order, so bots are stopped
+// by Cloudflare Turnstile first, and each visitor may start at most
+// 5 checkouts per 10 minutes (a real shopper never gets near that).
+const isRateLimited = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 5 });
 
 // ─── Logged-in customer (optional) ────────────────────────────
 // Links the order to the customer's account when they're logged in.
@@ -49,10 +57,11 @@ async function signWithHyp(params) {
 
 // ─── createHypPayment ─────────────────────────────────────────
 // Called from the checkout page with the Shopify cart ID and the
-// customer's shipping details. The server validates the details,
+// customer's shipping details. The server checks the visitor is
+// human (`turnstileToken`) and not over the limit, validates the details,
 // loads and prices the cart, records a pending Shopify draft order
 // (with the address), and returns a signed Hyp payment page URL.
-export async function createHypPayment({ cartId, language, details: rawDetails } = {}) {
+export async function createHypPayment({ cartId, language, details: rawDetails, turnstileToken } = {}) {
   try {
     if (typeof cartId !== "string" || !cartId.startsWith("gid://shopify/Cart/")) {
       return { success: false, error: "invalid_cart" };
@@ -61,6 +70,15 @@ export async function createHypPayment({ cartId, language, details: rawDetails }
     const { details, errors } = validateCheckoutDetails(rawDetails);
     if (Object.keys(errors).length > 0) {
       return { success: false, error: "invalid_details", fields: errors };
+    }
+
+    // ─── Stop bots before anything is created in Shopify ───
+    const ip = clientIp(await headers());
+    if (!(await verifyTurnstile(turnstileToken, ip))) {
+      return { success: false, error: "captcha" };
+    }
+    if (isRateLimited(ip)) {
+      return { success: false, error: "rate_limited" };
     }
 
     const isHebrew = language === "Hebrew";
