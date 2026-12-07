@@ -2,6 +2,13 @@
 
 One entry per bug fixed: symptom, error, cause, fix, lesson. Newest first.
 
+## 2026-12-07: Dependabot pull requests failed CI at the build
+- **Symptom:** every Dependabot PR showed a red CI check.
+- **Error:** `Failed to collect page data for /sitemap.xml` ← `Storefront API Client: a valid store domain ("undefined") must be provided`.
+- **Cause:** Dependabot runs can't read repository secrets; `src/lib/shopify.js` created the Shopify client when the file loaded, and the sitemap was prerendered at build time, so the build needed Shopify.
+- **Fix:** client created on first use with a clear "missing …" error; sitemap waits for a request (`await connection()`); CI skips e2e without secrets. Reproduced by building a clean copy without the keys.
+- **Lesson:** don't connect to outside services when a module loads; the build should not depend on them.
+
 ## 2026-12-07: "No more in stock" message had no style
 - **Symptom:** the message showed in the default font/size instead of small grey italics.
 - **Error:** none.

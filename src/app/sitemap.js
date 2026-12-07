@@ -1,14 +1,16 @@
+import { connection } from "next/server";
 import { getAllProducts } from "@/lib/catalog";
 import articlesData from "@/data/articlesData";
-
-// Rebuild the sitemap at most once an hour so new products appear
-export const revalidate = 3600;
 
 // ─── Sitemap ──────────────────────────────────────────────────
 // Tells Google all the pages on the site
 // Automatically generated at /sitemap.xml
 
 export default async function sitemap() {
+  // Made when Google asks for it, not during the build: the build then
+  // needs no Shopify access, and new products show up right away (the
+  // product list itself is still cached, see src/lib/catalog.js).
+  await connection();
   const baseUrl = "https://thecontaineronline.com";
 
   // ─── Static Pages ─────────────────────────────────────
