@@ -5,7 +5,8 @@ import { useEffect, useRef } from 'react';
 // ─── Turnstile ────────────────────────────────────────────────
 // Cloudflare's "are you human" check. Usually just a checkmark that
 // ticks itself. Calls onToken(token) when passed, onToken(null) when
-// the token expires or fails. Tokens are single-use: re-mount the
+// the token expires or fails, and onError() when the check can't run
+// at all (script blocked, Cloudflare down, domain not allowed). Tokens are single-use: re-mount the
 // component (change its `key`) to get a fresh one after a submit.
 
 const SCRIPT_SRC =
@@ -33,13 +34,15 @@ function loadScript() {
   return scriptPromise;
 }
 
-export default function Turnstile({ siteKey, language, onToken }) {
+export default function Turnstile({ siteKey, language, onToken, onError }) {
   const containerRef = useRef(null);
   // Keep the latest callback without re-rendering the widget
   const onTokenRef = useRef(onToken);
+  const onErrorRef = useRef(onError);
   useEffect(() => {
     onTokenRef.current = onToken;
-  }, [onToken]);
+    onErrorRef.current = onError;
+  }, [onToken, onError]);
 
   useEffect(() => {
     if (!siteKey) return;
@@ -55,10 +58,17 @@ export default function Turnstile({ siteKey, language, onToken }) {
           theme: 'light',
           callback: (token) => onTokenRef.current?.(token),
           'expired-callback': () => onTokenRef.current?.(null),
-          'error-callback': () => onTokenRef.current?.(null),
+          'error-callback': (code) => {
+            console.error('Turnstile error', code);
+            onTokenRef.current?.(null);
+            onErrorRef.current?.();
+          },
         });
       })
-      .catch((error) => console.error(error.message));
+      .catch((error) => {
+        console.error(error.message);
+        onErrorRef.current?.();
+      });
 
     return () => {
       cancelled = true;

@@ -29,3 +29,27 @@ for (const language of LANGUAGES) {
     });
   });
 }
+
+// With Cloudflare unreachable, Send explains the check couldn't load
+// and nothing is sent (no server call, so no email).
+test("Send explains when the human check can't load, and sends nothing", async ({ page, isMobile }) => {
+  test.skip(isMobile, "same check at every screen size");
+  await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
+  await page.goto("/#contact");
+  const form = page.locator(".contact__form");
+  test.skip((await form.locator(".turnstile").count()) === 0, "Turnstile not set up in this build");
+
+  const actionCalls = [];
+  page.on("request", (req) => {
+    if (req.method() === "POST" && req.headers()["next-action"]) actionCalls.push(req.url());
+  });
+  const t = translations.english.contact;
+  await form.getByRole("textbox", { name: t.fullName }).fill("Test Visitor");
+  await form.getByRole("textbox", { name: t.phone }).fill("+972 50 000 0000");
+  await form.getByRole("textbox", { name: t.email }).fill("test@example.com");
+  await form.locator("textarea").fill("Hello");
+  await form.locator(".contact__btn").click();
+
+  await expect(form.locator(".contact__error[role=alert]")).toHaveText(t.errors.captchaFailed);
+  expect(actionCalls).toEqual([]);
+});

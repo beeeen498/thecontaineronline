@@ -8,6 +8,9 @@
 // the keys are set (the per-visitor limit still applies).
 
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+// Cloudflare's public test keys (1x…, 2x…, 3x… then zeros) are fine on
+// previews and in CI, never on the live site: they let any bot through.
+const TEST_KEY_RE = /^[123]x0{20}/;
 
 export function isTurnstileEnabled() {
   return Boolean(process.env.TURNSTILE_SECRET_KEY);
@@ -23,6 +26,10 @@ export async function verifyTurnstile(token, ip) {
   }
   if (!siteKey) {
     console.error("Turnstile is half set up: missing NEXT_PUBLIC_TURNSTILE_SITE_KEY, so pages can't show the check and every try is refused");
+  }
+  if (process.env.VERCEL_ENV === "production" && [secret, siteKey].some((key) => TEST_KEY_RE.test(key || ""))) {
+    console.error("Turnstile test key on the live site: set the real TURNSTILE_SECRET_KEY and NEXT_PUBLIC_TURNSTILE_SITE_KEY for Production");
+    return false;
   }
   if (typeof token !== "string" || !token || token.length > 2048) return false;
 

@@ -2,6 +2,13 @@
 
 One entry per bug fixed: symptom, error, cause, fix, lesson. Newest first.
 
+## 2026-12-08: checkout on the preview asked for a security check that wasn't there (#48)
+- **Symptom:** on the Vercel preview, "Pay" said "please complete the security check above the Pay button", but there was nothing to complete.
+- **Error:** browser console: `[Cloudflare Turnstile] Error: 110200` (domain not authorized).
+- **Cause:** the Cloudflare widget only allows `thecontaineronline.com`; previews run on `vercel.app`. The page also had no message for "the check couldn't run", and in Invisible mode there is never a box to complete.
+- **Fix:** Preview uses Cloudflare's public "always passes" test keys (Production keeps the real ones); the server refuses if the live site ever runs with a test key. Both forms now say "the security check couldn't load, refresh or contact us" when Cloudflare fails, and "not finished yet, wait a few seconds" otherwise. Tests: `src/lib/turnstile.test.js`, `e2e/checkout-bot-check.spec.js`, `e2e/contact-form.spec.js`.
+- **Lesson:** outside widgets are tied to domains: test them on every domain they run on, and give the visitor a way out when they fail to load.
+
 ## 2026-12-07: bots could flood Shopify with fake draft orders (#48)
 - **Symptom:** (not yet seen, found in a security review) anyone could click "Pay" again and again; each click created a Shopify draft order.
 - **Error:** none.

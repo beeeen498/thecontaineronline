@@ -42,6 +42,7 @@ test("Pay refuses without the human check and starts no payment", async ({ page,
   await page.locator("#checkout-country").selectOption("IL");
   await page.locator(".checkout__btn--primary").click();
 
-  await expect(page.locator(".checkout__form-error[role=alert]")).toContainText("security check");
+  // Cloudflare is blocked, so the page explains the check couldn't load
+  await expect(page.locator(".checkout__form-error[role=alert]")).toContainText("security check couldn't load");
   expect(actionCalls).toEqual([]);
 });

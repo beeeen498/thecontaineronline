@@ -49,7 +49,8 @@ const TEXT = {
     invalid: "Please check this field",
     fixErrors: "Please check the highlighted fields.",
     failed: "Couldn't start checkout. Please try again or contact us.",
-    captcha: "Please complete the security check above the Pay button.",
+    captcha: "The security check isn't finished yet. Please wait a few seconds and try again.",
+    captchaFailed: "The security check couldn't load. Please refresh the page, or contact us.",
     rateLimited: "Too many tries. Please wait a few minutes and try again.",
     emptyCart: "Your cart is empty.",
     backToShop: "Back to the shop",
@@ -80,7 +81,8 @@ const TEXT = {
     invalid: "נא לבדוק את השדה",
     fixErrors: "נא לבדוק את השדות המסומנים.",
     failed: "לא ניתן להתחיל את התשלום כרגע. נסו שוב או צרו קשר.",
-    captcha: "נא להשלים את בדיקת האבטחה שמעל כפתור התשלום.",
+    captcha: "בדיקת האבטחה עוד לא הסתיימה. נא להמתין כמה שניות ולנסות שוב.",
+    captchaFailed: "לא ניתן היה לטעון את בדיקת האבטחה. נא לרענן את הדף, או לפנות אלינו.",
     rateLimited: "יותר מדי ניסיונות. נא להמתין כמה דקות ולנסות שוב.",
     emptyCart: "העגלה שלך ריקה.",
     backToShop: "חזרה לחנות",
@@ -135,6 +137,12 @@ export default function CheckoutPage() {
   // the widget for a fresh token after each try.
   const [turnstileToken, setTurnstileToken] = useState(null);
   const [turnstileKey, setTurnstileKey] = useState(0);
+  // True when Cloudflare's check couldn't run (blocked, down, ...)
+  const [turnstileFailed, setTurnstileFailed] = useState(false);
+  const handleTurnstileToken = (token) => {
+    setTurnstileToken(token);
+    if (token) setTurnstileFailed(false);
+  };
 
   // ─── Defaults (adjusted during render, not in an effect) ──
   // Hebrew shoppers start with Israel selected; a logged-in
@@ -222,7 +230,7 @@ export default function CheckoutPage() {
       return;
     }
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
-      setFormError(t.captcha);
+      setFormError(turnstileFailed ? t.captchaFailed : t.captcha);
       return;
     }
 
@@ -360,7 +368,8 @@ export default function CheckoutPage() {
             key={turnstileKey}
             siteKey={TURNSTILE_SITE_KEY}
             language={language}
-            onToken={setTurnstileToken}
+            onToken={handleTurnstileToken}
+            onError={() => setTurnstileFailed(true)}
           />
 
           {formError && (
