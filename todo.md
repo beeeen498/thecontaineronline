@@ -19,8 +19,38 @@ Work happens on one branch per task, merged by pull request · Full details for 
 - [x] Merge into `main` and deploy (pushed 2026-11-23, `dda7c97`) — paid test still to do on the live site
 
 ## Your part (2026-12-07 work)
-- [ ] **Vercel → Settings → Environment Variables:** add `CRON_SECRET` (a long random value, 32+ characters) for **Production**, then redeploy. Until then the daily draft clean-up refuses to run (503)
+None of these checks can break the site. Do the **paid test first**: it's the only thing no automatic test covers.
+
+**Settings**
+- [ ] **Vercel → Settings → Environment Variables:** add `CRON_SECRET` (40+ random letters and numbers, no symbols) for **Production** only, then redeploy. Keep it only in Vercel, not in `.env.local`. Until then the daily draft clean-up refuses to run (503)
 - [ ] Next day: Vercel → Settings → Cron Jobs shows a run of `/api/cron/cleanup-drafts` with status 200
+
+**Payment (first!)**
+- [ ] **Real paid test:** buy a cheap item → in Shopify the order is tagged `hyp-paid` and stock went down → refund it in Hyp. Once with a Hebrew name. If anything looks wrong, stop and send Claude what you saw
+
+**Phone (iPhone or Galaxy; each in Hebrew and English)**
+- [ ] Home: the Facebook icon at the top and in the footer opens the page
+- [ ] Store: prices show ₪1,200 / $350; tapping a product opens it
+- [ ] Product: "You May Also Like" prices have ₪/$; items in the cart show "In Cart"
+- [ ] Product: photo arrows work (Hebrew: "previous" on the right); tapping the photo opens it large
+- [ ] Cart: +/− easy to tap, scrolling the cart doesn't move the page, checkout button not hidden under the browser's bottom bar
+- [ ] Checkout form: prices show ₪ or $
+- [ ] Login / register / reset password: "Go" on the keyboard submits
+- [ ] Account (logged in): order history shows the right currency and a Hebrew status; updating email/password works
+- [ ] Contact form (Hebrew): `+972-55-…` and the email read correctly; button says "שולח…" then "ההודעה נשלחה!"
+- [ ] Menu (☰) and store Filters open and close
+- [ ] Reduce motion on (iPhone: Settings → Accessibility → Motion → Reduce Motion; Galaxy: Settings → Accessibility → Visibility enhancements → Remove animations): the home video stays still
+- [ ] Galaxy: test in both Chrome and Samsung Internet
+
+**iPhone only (borrow one for 5 minutes)**
+- [ ] Tapping a login box doesn't zoom the page in
+- [ ] Cart checkout button isn't hidden under Safari's bottom bar
+
+**Computer, keyboard only**
+- [ ] Tab: "Skip to content" appears first, then each Tab shows an outline
+- [ ] Enter on a product card opens it; Cmd-click opens it in a new tab
+- [ ] Product page: Tab to the photo, Enter opens it, Escape closes it
+- [ ] Cart: open it, Escape closes it
 
 ## Right after deploying (only work on the live domain)
 - [ ] GitHub → Actions: the first CI run (audit, lint, build) is green
