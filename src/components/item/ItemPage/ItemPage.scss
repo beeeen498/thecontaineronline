@@ -140,12 +140,18 @@
       opacity: 1; // also when using the keyboard
     }
 
+    // start/end follow the reading direction: in Hebrew "previous"
+    // is on the right and points right
     &--prev {
-      left: $spacing-sm;
+      inset-inline-start: $spacing-sm;
     }
 
     &--next {
-      right: $spacing-sm;
+      inset-inline-end: $spacing-sm;
+    }
+
+    .item-page--rtl & svg {
+      transform: scaleX(-1);
     }
 
     @media (max-width: $breakpoint-tablet) {

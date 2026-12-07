@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTranslations } from "@/hooks/useTranslations";
 import "./Nav.scss";
+import { scrollBehavior } from "@/lib/motion";
 
 export default function Nav({ isMenuOpen, onClose }) {
   const { language } = useLanguage();
@@ -37,7 +38,7 @@ export default function Nav({ isMenuOpen, onClose }) {
     const offset = topBar ? topBar.getBoundingClientRect().height : 0;
     const top =
       element.getBoundingClientRect().top + window.scrollY - offset - 16;
-    window.scrollTo({ top, behavior: "smooth" });
+    window.scrollTo({ top, behavior: scrollBehavior() });
   };
 
   const handleAnchorClick = (e, href) => {

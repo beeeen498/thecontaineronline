@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: keyboard access part C: reduced motion, Hebrew arrows (#26)
+- **What:** when the device asks for less motion, animations and transitions stop (loading shimmer, quote fades, cart bounce, slide-ins), scrolling jumps instead of gliding, and the hero video stays paused. In Hebrew, the gallery and lightbox arrows follow the reading direction ("previous" on the right, pointing right; → goes back).
+- **Files:** `src/lib/motion.js` (new), `globals.scss`, `Hero.jsx`, `Nav.jsx`, `AnchorScroll.jsx`, `ItemPage.scss`, `ImagePopUp.jsx/.scss`, `e2e/motion-rtl.spec.js`.
+- **Why:** motion can make some visitors dizzy; mirrored arrows confused Hebrew readers.
+
 ## 2026-12-07: keyboard access part B: menus, filters, gallery (#26)
 - **What:** the phone menu button says whether the menu is open (`aria-expanded`), the closed menu can't be reached with Tab (`inert`), Escape closes it. Store filter headers are buttons with `aria-expanded`; the phone filter panel closes with Escape and its ✕ has a name. Gallery arrows appear on keyboard focus too; the main image opens with Enter (an invisible zoom button); the lightbox is a dialog that takes focus and gives it back. Header and gallery icon buttons have Hebrew names.
 - **Files:** `Header.jsx`, `Nav.jsx`, `TopBar.jsx`, `StoreFilters.jsx/.scss`, `StoreLayout.jsx`, `ItemPage.jsx/.scss`, `ImagePopUp.jsx`, `e2e/menus-gallery.spec.js`, `e2e/cart-drawer.spec.js`.
