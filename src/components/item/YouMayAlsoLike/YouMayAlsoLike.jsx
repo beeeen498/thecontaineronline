@@ -2,6 +2,7 @@
 
 import { useLanguage } from '@/contexts/LanguageContext';
 import Card from '@/components/shared/Card/Card';
+import { productPrice } from '@/lib/price';
 import './YouMayAlsoLike.scss';
 
 // ─── YouMayAlsoLike ───────────────────────────────────────────
@@ -10,7 +11,6 @@ import './YouMayAlsoLike.scss';
 
 export default function YouMayAlsoLike({ products = [], currentHandle }) {
   const { language } = useLanguage();
-  const isEnglish = language !== 'Hebrew';
   const isHebrew = language === 'Hebrew';
 
   const filtered = products
@@ -35,10 +35,11 @@ export default function YouMayAlsoLike({ products = [], currentHandle }) {
             item={{
               id: product.id,
               handle: product.handle,
-              title: isEnglish ? product.englishName : product.hebrewName,
-              price: isEnglish ? product.globalPrice : product.israelPrice,
+              title: isHebrew ? product.hebrewName : product.englishName,
+              price: productPrice(product, language),
               imagePath: product.images?.[0] ?? '',
               isInStock: product.inStock,
+              variantId: product.variantId,
             }}
           />
         ))}

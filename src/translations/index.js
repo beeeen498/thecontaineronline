@@ -96,6 +96,18 @@ export const translations = {
         "This item is currently out of stock. Contact us for availability.",
     },
 
+    // ─── Order status (account page) ─────────────────────
+    orderStatus: {
+      PENDING: "Pending",
+      AUTHORIZED: "Authorized",
+      PARTIALLY_PAID: "Partially paid",
+      PAID: "Paid",
+      PARTIALLY_REFUNDED: "Partially refunded",
+      REFUNDED: "Refunded",
+      VOIDED: "Cancelled",
+      EXPIRED: "Expired",
+    },
+
     // ─── Info Page ────────────────────────────────────────
     info: {
       articles: "Articles",
@@ -209,6 +221,18 @@ export const translations = {
       soldOut: "אזל המלאי",
       inCart: "בעגלה",
       outOfStock: "פריט זה אינו במלאי כרגע. צרו איתנו קשר לבדיקת זמינות.",
+    },
+
+    // ─── Order status (account page) ─────────────────────
+    orderStatus: {
+      PENDING: "ממתין לתשלום",
+      AUTHORIZED: "מאושר",
+      PARTIALLY_PAID: "שולם חלקית",
+      PAID: "שולם",
+      PARTIALLY_REFUNDED: "הוחזר חלקית",
+      REFUNDED: "הוחזר",
+      VOIDED: "בוטל",
+      EXPIRED: "פג תוקף",
     },
 
     // ─── Info Page ────────────────────────────────────────

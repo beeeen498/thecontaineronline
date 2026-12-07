@@ -10,6 +10,7 @@ import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { useCart } from "@/contexts/CartContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import "./CartDrawer.scss";
+import { formatPrice, currencyFor } from "@/lib/price";
 
 // ─── CartDrawer ───────────────────────────────────────────────
 // Slide-in panel showing cart contents
@@ -120,7 +121,6 @@ export default function CartDrawer() {
                   ? matched?.globalPrice
                   : matched?.israelPrice;
 
-                const currencySymbol = isEnglish ? "$" : "₪";
                 const image =
                   matched?.images?.[0] ||
                   line.merchandise.product.images?.edges?.[0]?.node?.url;
@@ -174,9 +174,7 @@ export default function CartDrawer() {
                       )}
 
                       <p className="cart-drawer__item-price">
-                        {price
-                          ? `${currencySymbol}${Math.round(price * line.quantity).toLocaleString()}`
-                          : ""}
+                        {price ? formatPrice(price * line.quantity, currencyFor(language)) : ""}
                       </p>
 
                       {/* ─── Quantity Controls ─────────── */}
@@ -235,10 +233,7 @@ export default function CartDrawer() {
             <div className="cart-drawer__footer">
               <div className="cart-drawer__subtotal">
                 <span>{isHebrew ? 'סה"כ' : "Subtotal"}</span>
-                <span>
-                  {isEnglish ? "$" : "₪"}
-                  {Math.round(total).toLocaleString()}
-                </span>
+                <span>{formatPrice(total, currencyFor(language))}</span>
               </div>
 
               <button

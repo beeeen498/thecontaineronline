@@ -644,6 +644,10 @@ export const getCustomer = async (accessToken) => {
                 amount
                 currencyCode
               }
+              customAttributes {
+                key
+                value
+              }
               lineItems(first: 5) {
                 edges {
                   node {

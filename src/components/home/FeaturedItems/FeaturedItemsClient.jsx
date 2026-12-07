@@ -5,25 +5,15 @@ import Card from "@/components/shared/Card/Card";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTranslations } from "@/hooks/useTranslations";
 import "./FeaturedItems.scss";
+import { productPrice } from "@/lib/price";
 
 // ─── Format Product ───────────────────────────────────────────
 function formatItem(item, isEnglish) {
-  const globalPrice = item.globalPrice;
-  const israelPrice = parseFloat(item.israelPrice);
-
-  const price = isEnglish
-    ? globalPrice && !isNaN(globalPrice) && globalPrice > 0
-      ? `$${Math.round(globalPrice).toLocaleString()}`
-      : ""
-    : israelPrice && !isNaN(israelPrice)
-      ? `₪${Math.round(israelPrice).toLocaleString()}`
-      : "";
-
   return {
     id: item.id,
     handle: item.handle,
     title: isEnglish ? item.englishName : item.hebrewName,
-    price,
+    price: productPrice(item, isEnglish ? "English" : "Hebrew"),
     imagePath: item.images?.[0] ?? "",
     isInStock: item.inStock,
     typeOfItem: item.typeOfItem,
