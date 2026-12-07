@@ -157,6 +157,39 @@ export async function completeDraftOrder(id, { note }) {
   return data.draftOrderComplete.draftOrder;
 }
 
+// ─── Abandoned checkouts ──────────────────────────────────────
+// Open "hyp-pending" drafts created before `before` (a Date). Shopify's
+// search narrows the list; src/lib/draftCleanup.js checks each again.
+export async function listOldPendingDrafts(before, { limit = 50 } = {}) {
+  const data = await adminRequest(
+    `query oldPendingDrafts($query: String!, $first: Int!) {
+      draftOrders(first: $first, query: $query, sortKey: CREATED_AT) {
+        nodes { id name status tags createdAt }
+      }
+    }`,
+    {
+      first: limit,
+      // whole days: Shopify's search is coarse, the exact time is checked in code
+      query: `tag:hyp-pending AND status:open AND created_at:<${before.toISOString().slice(0, 10)}`,
+    },
+  );
+  return data.draftOrders.nodes;
+}
+
+export async function deleteDraftOrder(id) {
+  const data = await adminRequest(
+    `mutation draftOrderDelete($input: DraftOrderDeleteInput!) {
+      draftOrderDelete(input: $input) {
+        deletedId
+        userErrors { field message }
+      }
+    }`,
+    { input: { id } },
+  );
+  throwOnUserErrors(data.draftOrderDelete.userErrors);
+  return data.draftOrderDelete.deletedId;
+}
+
 // ─── Delete a customer ────────────────────────────────────────
 // Shopify refuses when the customer has orders; the caller then
 // falls back to a deletion request. Returns { deleted, error }.

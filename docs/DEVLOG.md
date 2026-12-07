@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: daily clean-up of abandoned checkouts (#11)
+- **What:** once a day Vercel calls `/api/cron/cleanup-drafts`, which deletes Shopify draft orders that are open, tagged `hyp-pending` (made by the site's checkout), not `hyp-paid`, and more than 7 days old. Locked with `CRON_SECRET`; without it the route refuses (503). Tested against the real store with one throwaway draft (created, found, deleted).
+- **Files:** `src/lib/draftCleanup.js` + test, `src/lib/shopifyAdmin.js` (`listOldPendingDrafts`, `deleteDraftOrder`), `src/app/api/cron/cleanup-drafts/route.js`, `vercel.json`, `e2e/cleanup-route.spec.js`, `README.md`, `.env.example`.
+- **Why:** every unpaid checkout left a draft in Shopify Admin forever. 7 days leaves plenty of time for a shopper who is still paying.
+
 ## 2026-12-07: keyboard access part C: reduced motion, Hebrew arrows (#26)
 - **What:** when the device asks for less motion, animations and transitions stop (loading shimmer, quote fades, cart bounce, slide-ins), scrolling jumps instead of gliding, and the hero video stays paused. In Hebrew, the gallery and lightbox arrows follow the reading direction ("previous" on the right, pointing right; → goes back).
 - **Files:** `src/lib/motion.js` (new), `globals.scss`, `Hero.jsx`, `Nav.jsx`, `AnchorScroll.jsx`, `ItemPage.scss`, `ImagePopUp.jsx/.scss`, `e2e/motion-rtl.spec.js`.
