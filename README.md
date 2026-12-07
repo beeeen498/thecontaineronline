@@ -18,6 +18,25 @@ pnpm dev        # http://localhost:3000
 
 Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm audit --prod`.
 
+## Testing
+
+Two kinds of tests:
+
+- **Unit tests (Vitest):** plain logic in `src/**/*.test.js`, run in Node.
+  ```bash
+  pnpm test          # once
+  pnpm test:watch    # re-runs on save
+  ```
+- **End-to-end tests (Playwright):** a real browser clicks through a production build (`e2e/`), at desktop and phone size, in English and Hebrew. Includes the shopping flow up to the checkout form (never pays) and an accessibility check that every link and button has a name.
+  ```bash
+  pnpm exec playwright install chromium   # once, downloads the browser
+  pnpm test:e2e                           # builds, starts on :3100, runs
+  E2E_BASE_URL=https://… pnpm test:e2e    # run against a deployed site (e.g. a Vercel preview)
+  ```
+  The build reads Shopify from `.env.local`. The tests create real (empty, harmless) Shopify carts but never send anything to Hyp.
+
+**Before a pull request:** `pnpm lint && pnpm test && pnpm test:e2e`. CI runs the same on every push.
+
 ## Environment variables
 
 Put these in `.env.local` (never commit it), and in Vercel → Project → Settings → Environment Variables.
@@ -47,7 +66,7 @@ Put these in `.env.local` (never commit it), and in Vercel → Project → Setti
 - **Customer login:** the Shopify customer token is kept in an httpOnly cookie by server actions (`src/app/actions/customer.js`).
 - **Caching:** product data is cached for 60 seconds (`src/lib/catalog.js`). Shopify calls `/api/shopify-webhook` when products, stock or collections change, which clears it immediately.
 - **Security headers:** see `next.config.mjs`. The Content-Security-Policy is enforced: a new outside script, font or image host must be added there.
-- **CI:** `.github/workflows/ci.yml` runs audit, lint and build on every push. It needs the two `NEXT_PUBLIC_SHOPIFY_*` values as GitHub repository secrets.
+- **CI:** `.github/workflows/ci.yml` runs audit, lint, unit tests, build and end-to-end tests on every push. It needs the two `NEXT_PUBLIC_SHOPIFY_*` values as GitHub repository secrets.
 
 ## Project docs
 
@@ -55,3 +74,4 @@ Put these in `.env.local` (never commit it), and in Vercel → Project → Setti
 - `todo.md`: what's left
 - `report.md`: test results
 - `upgrade.md`: original review and recommendations
+- `docs/DEVLOG.md`: dated log of each change; `docs/DEBUG.md`: bugs and lessons; `docs/decisions/`: decision records (ADRs)

@@ -37,6 +37,7 @@ Working branch: `security-fixes` · Full details for each item are in [upgrade.m
 - [ ] Optional: Shopify's suggestions for Inventory Manager (IP restrictions, expiring access tokens)
 
 ## Later (no rush, the site works correctly as is)
+- [ ] **Meta Pixel** (Facebook ads tracking): load only after the cookie banner's Accept; allow Facebook's domains in the CSP; track ViewContent, AddToCart, InitiateCheckout, Purchase (with amount). Needs the **Pixel ID** from Meta Events Manager. Shopify's Facebook app can't see purchases, because checkout goes through Hyp
 - [ ] **VAT (ask your accountant): עוסק פטור or עוסק מורשה?** Exempt dealer → tax-exempt orders are exactly right. Licensed dealer → still fine; optionally switch Shopify to "prices include tax" so reports show the VAT (needs a small code change). Orders are created tax-exempt so the total matches the price paid. Alternative: Shopify Settings → Taxes → "All prices include tax" (orders then show VAT inside the price). See report.md.
 
 ## Done
