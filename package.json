@@ -12,7 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@shopify/storefront-api-client": "^1.0.10",
+    "@shopify/storefront-api-client": "^2.0.1",
     "@vercel/analytics": "^2.0.1",
     "next": "16.4.6",
     "react": "19.3.1",
