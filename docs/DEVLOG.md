@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: keyboard access part B: menus, filters, gallery (#26)
+- **What:** the phone menu button says whether the menu is open (`aria-expanded`), the closed menu can't be reached with Tab (`inert`), Escape closes it. Store filter headers are buttons with `aria-expanded`; the phone filter panel closes with Escape and its ✕ has a name. Gallery arrows appear on keyboard focus too; the main image opens with Enter (an invisible zoom button); the lightbox is a dialog that takes focus and gives it back. Header and gallery icon buttons have Hebrew names.
+- **Files:** `Header.jsx`, `Nav.jsx`, `TopBar.jsx`, `StoreFilters.jsx/.scss`, `StoreLayout.jsx`, `ItemPage.jsx/.scss`, `ImagePopUp.jsx`, `e2e/menus-gallery.spec.js`, `e2e/cart-drawer.spec.js`.
+- **Why:** these parts could only be used with a mouse.
+
 ## 2026-12-07: keyboard access part A: links, focus, skip link (#26)
 - **What:** product and article cards are real links (keyboard, Cmd/middle-click opens a new tab, prefetch). A visible focus ring for keyboard users site-wide. "Skip to content" is the first Tab stop. The current page is marked (`aria-current`) in the menu, breadcrumb and pagination; pagination buttons have names. Checkout and Account no longer have a second `<main>` inside the layout's.
 - **Files:** `Card.jsx/.scss`, `Article.jsx/.scss`, `src/app/layout.js`, `globals.scss`, `Nav.jsx`, `Breadcrumb.jsx`, `Pagination.jsx`, `CheckoutPage.jsx`, `AccountPage.jsx`, `e2e/keyboard.spec.js`.

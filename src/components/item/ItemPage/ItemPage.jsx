@@ -276,7 +276,8 @@ export default function ItemPage({ product, relatedProducts }) {
                   key={idx}
                   className={`item-page__thumbnail ${currentImageIndex === idx ? "item-page__thumbnail--active" : ""}`}
                   onClick={() => setCurrentImageIndex(idx)}
-                  aria-label={`View image ${idx + 1}`}
+                  aria-label={isHebrew ? `תמונה ${idx + 1}` : `View image ${idx + 1}`}
+                  aria-current={idx === currentImageIndex ? "true" : undefined}
                 >
                   <Image
                     src={img}
@@ -292,11 +293,7 @@ export default function ItemPage({ product, relatedProducts }) {
           )}
 
           {/* main image */}
-          <div
-            className="item-page__main-image"
-            onClick={() => setIsPopUpOpen(true)}
-            style={{ cursor: "zoom-in" }}
-          >
+          <div className="item-page__main-image">
             {mainImage && (
               <Image
                 src={mainImage}
@@ -309,6 +306,14 @@ export default function ItemPage({ product, relatedProducts }) {
               />
             )}
 
+            {/* zoom: an invisible button over the whole image (keyboard + click) */}
+            <button
+              type="button"
+              className="item-page__zoom"
+              onClick={() => setIsPopUpOpen(true)}
+              aria-label={isHebrew ? "הגדלת התמונה" : "Enlarge image"}
+            />
+
             {/* prev/next arrows */}
             {images.length > 1 && (
               <>
@@ -318,7 +323,7 @@ export default function ItemPage({ product, relatedProducts }) {
                     e.stopPropagation();
                     handleCarousel("prev");
                   }}
-                  aria-label="Previous image"
+                  aria-label={isHebrew ? "התמונה הקודמת" : "Previous image"}
                 >
                   <IoIosArrowBack size={24} />
                 </button>
@@ -328,7 +333,7 @@ export default function ItemPage({ product, relatedProducts }) {
                     e.stopPropagation();
                     handleCarousel("next");
                   }}
-                  aria-label="Next image"
+                  aria-label={isHebrew ? "התמונה הבאה" : "Next image"}
                 >
                   <IoIosArrowForward size={24} />
                 </button>
