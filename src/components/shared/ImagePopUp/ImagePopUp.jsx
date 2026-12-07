@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import Image from "next/image";
 import imageLoader from "@/lib/imageLoader";
 import { IoMdClose } from "react-icons/io";
@@ -18,6 +19,19 @@ export default function ImagePopUp({
   onClose,
   onNavigate,
 }) {
+  const { language } = useLanguage();
+  const isHebrew = language === "Hebrew";
+
+  // ─── Focus: into the lightbox, back to the image after ─
+  const closeRef = useRef(null);
+  useEffect(() => {
+    const previousFocus = document.activeElement;
+    closeRef.current?.focus();
+    return () => {
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, []);
+
   // ─── Keyboard Navigation ──────────────────────────────
   useEffect(() => {
     const handleKey = (e) => {
@@ -51,12 +65,19 @@ export default function ImagePopUp({
   if (!images || images.length === 0) return null;
 
   return (
-    <div className="image-popup" onClick={onClose}>
+    <div
+      className="image-popup"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={isHebrew ? "תמונות המוצר" : "Product images"}
+    >
       {/* ─── Close Button ───────────────────────────────── */}
       <button
+        ref={closeRef}
         className="image-popup__close"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={isHebrew ? "סגירה" : "Close"}
       >
         <IoMdClose size={32} />
       </button>
@@ -69,7 +90,7 @@ export default function ImagePopUp({
         <Image
           src={images[currentIndex]}
           loader={imageLoader}
-          alt={`Image ${currentIndex + 1}`}
+          alt={isHebrew ? `תמונה ${currentIndex + 1}` : `Image ${currentIndex + 1}`}
           width={1200}
           height={1200}
           style={{
@@ -92,7 +113,7 @@ export default function ImagePopUp({
               e.stopPropagation();
               onNavigate("prev");
             }}
-            aria-label="Previous image"
+            aria-label={isHebrew ? "התמונה הקודמת" : "Previous image"}
           >
             <IoIosArrowBack size={32} />
           </button>
@@ -102,7 +123,7 @@ export default function ImagePopUp({
               e.stopPropagation();
               onNavigate("next");
             }}
-            aria-label="Next image"
+            aria-label={isHebrew ? "התמונה הבאה" : "Next image"}
           >
             <IoIosArrowForward size={32} />
           </button>

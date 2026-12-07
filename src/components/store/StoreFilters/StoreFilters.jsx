@@ -8,23 +8,26 @@ import "./StoreFilters.scss";
 
 // ─── Accordion ────────────────────────────────────────────────
 // Single collapsible filter section
-function Accordion({ title, selectedOption, isOpen, onToggle, children }) {
-  const { language } = useLanguage();
-  const isHebrew = language === "Hebrew";
-
+function Accordion({ id, title, selectedOption, isOpen, onToggle, children }) {
   return (
     <div className="store-filters__accordion">
-      <div className="store-filters__accordion-header" onClick={onToggle}>
+      <button
+        type="button"
+        className="store-filters__accordion-header"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={`filter-${id}`}
+      >
         <span className="store-filters__accordion-title">{title}</span>
         <span className="store-filters__accordion-selected">
           {selectedOption}
         </span>
-        <span className="store-filters__accordion-arrow">
+        <span className="store-filters__accordion-arrow" aria-hidden="true">
           {isOpen ? <IoIosArrowUp /> : <IoIosArrowDown />}
         </span>
-      </div>
+      </button>
       {isOpen && (
-        <div className="store-filters__accordion-content">{children}</div>
+        <div id={`filter-${id}`} className="store-filters__accordion-content">{children}</div>
       )}
     </div>
   );
@@ -92,6 +95,7 @@ export default function StoreFilters({ filters }) {
       {filters.map((filter) => (
         <Accordion
           key={filter.key}
+          id={filter.key}
           title={isHebrew ? filter.label.he : filter.label.en}
           selectedOption={getSelectedLabel(filter)}
           isOpen={openAccordion === filter.key}

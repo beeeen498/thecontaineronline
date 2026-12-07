@@ -55,7 +55,7 @@ export default function Header({ isMenuOpen, onToggleMenu }) {
         <button
           className="header__icon-btn"
           onClick={handleAccountClick}
-          aria-label={isLoggedIn ? "My Account" : "Login"}
+          aria-label={isLoggedIn ? (isHebrew ? "החשבון שלי" : "My Account") : (isHebrew ? "התחברות" : "Login")}
         >
           {isLoggedIn ? <FaUser size={20} /> : <FaRegUser size={20} />}
         </button>
@@ -64,7 +64,7 @@ export default function Header({ isMenuOpen, onToggleMenu }) {
         <button
           className={`header__icon-btn ${isBouncing ? "header__icon-btn--bounce" : ""} ${isLoading ? "header__icon-btn--loading" : ""}`}
           onClick={openDrawer}
-          aria-label="Cart"
+          aria-label={isHebrew ? "עגלת קניות" : "Cart"}
         >
           <BsHandbag size={22} />
           {itemCount > 0 && (
@@ -76,7 +76,9 @@ export default function Header({ isMenuOpen, onToggleMenu }) {
         <button
           className="header__icon-btn header__icon-btn--hamburger"
           onClick={onToggleMenu}
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-label={isMenuOpen ? (isHebrew ? "סגירת התפריט" : "Close menu") : (isHebrew ? "פתיחת התפריט" : "Open menu")}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
         >
           {isMenuOpen ? <IoMdClose size={28} /> : <IoMdMenu size={28} />}
         </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Header from "./Header";
 import Nav from "./Nav";
 import AnnouncementBanner from "@/components/shared/AnnouncementBanner/AnnouncementBanner";
@@ -11,6 +11,7 @@ import AnnouncementBanner from "@/components/shared/AnnouncementBanner/Announcem
 
 export default function TopBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
 
   return (
     <div className="top-bar">
@@ -19,7 +20,7 @@ export default function TopBar() {
         isMenuOpen={isMenuOpen}
         onToggleMenu={() => setIsMenuOpen((prev) => !prev)}
       />
-      <Nav isMenuOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+      <Nav isMenuOpen={isMenuOpen} onClose={closeMenu} />
     </div>
   );
 }

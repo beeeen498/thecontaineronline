@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LuSlidersHorizontal } from "react-icons/lu";
 import { useLanguage } from "@/contexts/LanguageContext";
 import FilterChips from "@/components/store/FilterChips/FilterChips";
@@ -39,11 +39,24 @@ export default function StoreLayout({
     setTimeout(() => setIsAnimating(false), 300);
   };
 
+  // Escape closes the mobile filter panel
+  useEffect(() => {
+    if (!isFilterOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsFilterOpen(false);
+        setTimeout(() => setIsAnimating(false), 300);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isFilterOpen]);
+
   return (
     <section className={`store-layout ${isHebrew ? "store-layout--rtl" : ""}`}>
       {/* ─── Mobile Filter Button ───────────────────────── */}
       <div className="store-layout__mobile-filter-btn">
-        <button onClick={openFilter}>
+        <button onClick={openFilter} aria-expanded={isFilterOpen} aria-controls="store-filters-panel">
           <LuSlidersHorizontal size={20} />
           {isHebrew ? "סינון" : "Filters"}
         </button>
@@ -61,17 +74,20 @@ export default function StoreLayout({
           <div
             className="store-layout__filters-overlay"
             onClick={closeFilter}
+            aria-hidden="true"
           />
 
           {/* panel */}
           <div
+            id="store-filters-panel"
             className={`store-layout__filters-panel ${isHebrew ? "store-layout__filters-panel--rtl" : ""} ${isAnimating ? "store-layout__filters-panel--animating" : ""}`}
           >
             <button
               className="store-layout__filters-close"
               onClick={closeFilter}
+              aria-label={isHebrew ? "סגירת הסינון" : "Close filters"}
             >
-              ✕
+              <span aria-hidden="true">✕</span>
             </button>
             <StoreFilters filters={filters} />
           </div>
