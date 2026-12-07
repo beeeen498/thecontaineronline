@@ -31,15 +31,17 @@ Two kinds of tests:
   ```bash
   pnpm exec playwright install chromium   # once, downloads the browser
   pnpm test:e2e                           # builds, starts on :3100, runs
-  E2E_BASE_URL=https://… pnpm test:e2e    # run against a deployed site (e.g. a Vercel preview)
+  E2E_BASE_URL=https://… pnpm test:e2e    # run against a deployed site
+  E2E_BASE_URL=$(scripts/preview-url.sh) pnpm test:e2e   # this commit's Vercel preview (push first)
   ```
+  Preview links are private; the tests get through with `VERCEL_AUTOMATION_BYPASS_SECRET` from `.env.local`, sent only to the preview (never to Shopify).
   The build reads Shopify from `.env.local`. The tests create real (empty, harmless) Shopify carts but never send anything to Hyp.
 
 **Before a pull request:** `pnpm lint && pnpm test && pnpm test:e2e`. CI runs the same on every push.
 
 ## Environment variables
 
-Put these in `.env.local` (never commit it), and in Vercel → Project → Settings → Environment Variables.
+Put these in `.env.local` (never commit it; `.env.example` lists the names), and in Vercel → Project → Settings → Environment Variables.
 
 | Variable | Used for |
 |---|---|
@@ -51,6 +53,7 @@ Put these in `.env.local` (never commit it), and in Vercel → Project → Setti
 | `CONTACT_FROM_EMAIL` | _Optional._ Sender for contact emails once your domain is verified in Resend |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | _Optional._ Cloudflare Turnstile "are you human" check on the contact form (Cloudflare → Turnstile). Without them the form still works (hidden trap field + rate limit) |
 | `SHOPIFY_WEBHOOK_TOKEN` | Long random secret for `/api/shopify-webhook` (instant product updates). Set up the Shopify side once with `node --env-file=.env.local scripts/shopify-webhooks.mjs --create` |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | _Tests only._ Lets the end-to-end tests open private Vercel preview links (Vercel → Settings → Deployment Protection → Protection Bypass for Automation) |
 | `SITE_URL` | _Optional._ Where Hyp sends customers back after paying (defaults to the live site; set `http://localhost:3000` to test checkout locally) |
 
 ## How checkout works

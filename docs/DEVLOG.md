@@ -2,6 +2,10 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: e2e tests can run on Vercel preview links
+- **What:** `E2E_BASE_URL=$(scripts/preview-url.sh) pnpm test:e2e` runs the tests on the current commit's private Vercel preview, using the Protection Bypass secret from `.env.local`. Added `.env.example` with every variable name.
+- **Files:** `playwright.config.mjs`, `e2e/fixtures.js`, `scripts/preview-url.sh`, `.env.example`, `.gitignore`, `README.md`.
+- **Why:** test on the real host before merging (env vars, limits), not only on localhost.
 ## 2026-12-07: Facebook links fixed (#20)
 - **What:** the Facebook icons on the home page and in the footer now open the shop's Facebook page (they were empty links that reloaded the page).
 - **Files:** `src/lib/socialLinks.js` (new, one place for social URLs), `Hero.jsx`, `Footer.jsx`, `e2e/social-links.spec.js`.
