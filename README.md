@@ -36,6 +36,7 @@ Two kinds of tests:
   ```
   Preview links are private; the tests get through with `VERCEL_AUTOMATION_BYPASS_SECRET` from `.env.local`, sent only to the preview (never to Shopify).
   The build reads Shopify from `.env.local`. The tests create real (empty, harmless) Shopify carts but never send anything to Hyp.
+  CI builds with Cloudflare's public "always fails" Turnstile test keys, so the checkout bot-check test runs there and no test can start a real payment.
 
 **Before a pull request:** `pnpm lint && pnpm test && pnpm test:e2e`. CI runs the same on every push.
 

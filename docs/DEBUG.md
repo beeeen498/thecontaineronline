@@ -2,6 +2,13 @@
 
 One entry per bug fixed: symptom, error, cause, fix, lesson. Newest first.
 
+## 2026-12-07: bots could flood Shopify with fake draft orders (#48)
+- **Symptom:** (not yet seen, found in a security review) anyone could click "Pay" again and again; each click created a Shopify draft order.
+- **Error:** none.
+- **Cause:** checkout created the draft order before checking anything about the visitor: no human check, no limit per visitor.
+- **Fix:** the server now checks Cloudflare Turnstile, then allows 5 checkouts per visitor per 10 minutes, and only then creates the draft. The daily clean-up reads and deletes all old drafts within one 50 s time limit. Tests: `src/app/actions/createHypPayment.test.js` (fails on the old code), `src/lib/draftCleanup.test.js`, `src/lib/turnstile.test.js`, `e2e/checkout-bot-check.spec.js` (CI builds with Cloudflare's "always fails" test keys so it really runs).
+- **Lesson:** anything a visitor can trigger that creates data somewhere else (orders, emails, accounts) needs a human check and a limit before it runs. A test that skips itself in CI proves nothing: check that new tests actually run there.
+
 ## 2026-12-07: sitemap and clean-up tests failed only on Vercel previews
 - **Symptom:** `e2e/sitemap.spec.js` and `e2e/cleanup-route.spec.js` passed locally but failed on the preview link.
 - **Error:** non-200 status / missing products (Vercel's login page answered instead of the site).

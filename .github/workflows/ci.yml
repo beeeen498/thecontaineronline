@@ -20,6 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HAS_SHOPIFY: ${{ secrets.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN != '' }}
+      # Cloudflare's public test keys that always fail the human check
+      # (developers.cloudflare.com/turnstile/troubleshooting/testing):
+      # the widget is built into the pages, so the checkout bot-check
+      # test runs, and no test can ever start a real payment.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 2x00000000000000000000AB
+      TURNSTILE_SECRET_KEY: 2x0000000000000000000000000000000AA
     steps:
       - uses: actions/checkout@v7
 

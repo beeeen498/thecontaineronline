@@ -2,7 +2,9 @@
 // In-memory, so it resets when the server restarts and each Vercel
 // instance counts on its own. A backup behind Cloudflare Turnstile,
 // enough to stop casual scripted abuse.
-export function createRateLimiter({ windowMs, max, maxVisitors = 5000 }) {
+const MAX_VISITORS = 5000; // keeps memory bounded
+
+export function createRateLimiter({ windowMs, max }) {
   const recent = new Map();
 
   return function isRateLimited(key, now = Date.now()) {
@@ -13,7 +15,7 @@ export function createRateLimiter({ windowMs, max, maxVisitors = 5000 }) {
     }
     hits.push(now);
     recent.set(key, hits);
-    if (recent.size > maxVisitors) recent.clear(); // keep memory bounded
+    if (recent.size > MAX_VISITORS) recent.clear();
     return false;
   };
 }

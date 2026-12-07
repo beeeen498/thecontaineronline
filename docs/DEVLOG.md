@@ -3,8 +3,8 @@
 Short dated entries: what changed, which files, why. Newest first.
 
 ## 2026-12-07: checkout bot protection
-- **What:** checkout now needs Cloudflare's "are you human" check (same as the contact form) and allows 5 checkouts per visitor per 10 minutes, checked before any Shopify draft order is created. The daily draft clean-up now reads all old drafts (250 per page) instead of the first 50, stops after 50 s and logs how many are left.
-- **Files:** `src/lib/rateLimit.js` (+ test, now shared with the contact form), `src/app/actions/createHypPayment.js`, `src/app/actions/sendEmail.js`, `src/components/checkout/CheckoutPage/CheckoutPage.jsx`, `src/lib/shopifyAdmin.js`, `src/app/api/cron/cleanup-drafts/route.js`, `e2e/checkout-bot-check.spec.js`, README.
+- **What:** checkout now needs Cloudflare's "are you human" check (same as the contact form) and allows 5 checkouts per visitor per 10 minutes, checked before any Shopify draft order is created. The daily draft clean-up now reads all old drafts (250 per page) instead of the first 50; reading and deleting share a 50 s time limit, and it logs what's left. The logs name the missing key when only one of the two Cloudflare keys is set. CI builds with Cloudflare's "always fails" test keys, so the browser bot-check test runs there. Issue #48, ADR 0002.
+- **Files:** `src/lib/rateLimit.js` (+ test, now shared with the contact form), `src/app/actions/createHypPayment.js` (+ test), `src/app/actions/sendEmail.js`, `src/components/checkout/CheckoutPage/CheckoutPage.jsx`, `src/lib/turnstile.js` (+ test), `src/lib/draftCleanup.js` (+ tests), `src/lib/shopifyAdmin.js`, `src/app/api/cron/cleanup-drafts/route.js`, `e2e/checkout-bot-check.spec.js`, `.github/workflows/ci.yml`, README, `docs/DEBUG.md`, `docs/decisions/0002-checkout-bot-protection.md`.
 - **Why:** security review: every click on "Pay" created a Shopify draft order, so a bot could flood Shopify with fake drafts.
 
 ## 2026-12-07: dependency updates (#10)

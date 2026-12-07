@@ -7,6 +7,8 @@
 // Required Admin API scopes: read_draft_orders, write_draft_orders,
 // write_customers (account deletion)
 
+import { readAllPages } from "@/lib/draftCleanup";
+
 const SHOPIFY_STORE = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
 const ADMIN_TOKEN = process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
 const ADMIN_API_VERSION = "2026-01";
@@ -158,13 +160,12 @@ export async function completeDraftOrder(id, { note }) {
 }
 
 // ─── Abandoned checkouts ──────────────────────────────────────
-// All open "hyp-pending" drafts created before `before` (a Date), read
-// 250 at a time (Shopify's page limit). Shopify's search narrows the
-// list; src/lib/draftCleanup.js checks each again.
-export async function listOldPendingDrafts(before) {
-  const drafts = [];
-  let after = null;
-  do {
+// Open "hyp-pending" drafts created before `before` (a Date), read 250
+// at a time (Shopify's page limit) until the last page or `outOfTime()`.
+// Returns { items, complete }. Shopify's search narrows the list;
+// src/lib/draftCleanup.js checks each again.
+export async function listOldPendingDrafts(before, outOfTime) {
+  return readAllPages(async (after) => {
     const data = await adminRequest(
       `query oldPendingDrafts($query: String!, $after: String) {
         draftOrders(first: 250, after: $after, query: $query, sortKey: CREATED_AT) {
@@ -178,11 +179,8 @@ export async function listOldPendingDrafts(before) {
         query: `tag:hyp-pending AND status:open AND created_at:<${before.toISOString().slice(0, 10)}`,
       },
     );
-    drafts.push(...data.draftOrders.nodes);
-    const { hasNextPage, endCursor } = data.draftOrders.pageInfo;
-    after = hasNextPage ? endCursor : null;
-  } while (after);
-  return drafts;
+    return data.draftOrders;
+  }, outOfTime);
 }
 
 export async function deleteDraftOrder(id) {
