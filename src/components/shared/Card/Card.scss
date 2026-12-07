@@ -3,6 +3,8 @@
 // ─── Card ─────────────────────────────────────────────────────
 .card {
   display: flex;
+  color: inherit;
+  text-decoration: none;
   flex-direction: column;
   width: 302px;
   cursor: pointer;

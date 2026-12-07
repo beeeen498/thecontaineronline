@@ -207,7 +207,7 @@ export default function AccountPage() {
       </aside>
 
       {/* ─── Main Content ─────────────────────────────────── */}
-      <main className="account-page__content">
+      <div className="account-page__content">
         {/* ─── Greeting ───────────────────────────────────────── */}
         <p className="account-page__greeting">
           {isHebrew
@@ -548,7 +548,7 @@ export default function AccountPage() {
             </div>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

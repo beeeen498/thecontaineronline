@@ -2,6 +2,9 @@
 
 // ─── Article ──────────────────────────────────────────────────
 .article {
+  display: block;
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
 
   // ─── Image Wrapper ────────────────────────────────────

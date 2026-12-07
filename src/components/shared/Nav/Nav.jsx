@@ -48,7 +48,7 @@ export default function Nav({ isMenuOpen, onClose }) {
       <li
         className={`nav__item ${pathname === "/" && !activeAnchor ? "nav__item--active" : ""}`}
       >
-        <Link href="/" onClick={closeMenu}>
+        <Link href="/" onClick={closeMenu} aria-current={pathname === "/" && !activeAnchor ? "page" : undefined}>
           {t.nav.home}
         </Link>
       </li>
@@ -62,21 +62,21 @@ export default function Nav({ isMenuOpen, onClose }) {
       <li
         className={`nav__item ${pathname === "/fashion" ? "nav__item--active" : ""}`}
       >
-        <Link href="/fashion" onClick={closeMenu}>
+        <Link href="/fashion" onClick={closeMenu} aria-current={pathname === "/fashion" ? "page" : undefined}>
           {t.nav.fashion}
         </Link>
       </li>
       <li
         className={`nav__item ${pathname === "/art" ? "nav__item--active" : ""}`}
       >
-        <Link href="/art" onClick={closeMenu}>
+        <Link href="/art" onClick={closeMenu} aria-current={pathname === "/art" ? "page" : undefined}>
           {t.nav.art}
         </Link>
       </li>
       <li
         className={`nav__item ${pathname === "/info" ? "nav__item--active" : ""}`}
       >
-        <Link href="/info" onClick={closeMenu}>
+        <Link href="/info" onClick={closeMenu} aria-current={pathname === "/info" ? "page" : undefined}>
           {t.nav.info}
         </Link>
       </li>

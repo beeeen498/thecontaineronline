@@ -24,16 +24,20 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
   };
 
   return (
-    <div className={`pagination ${isHebrew ? 'pagination--rtl' : ''}`}>
+    <nav
+      className={`pagination ${isHebrew ? 'pagination--rtl' : ''}`}
+      aria-label={isHebrew ? 'עמודים' : 'Pages'}
+    >
       <button
         className="pagination__btn"
         onClick={handlePrev}
         disabled={currentPage === 1}
+        aria-label={isHebrew ? 'העמוד הקודם' : 'Previous page'}
       >
         &lt;
       </button>
 
-      <span className="pagination__info">
+      <span className="pagination__info" aria-current="page" aria-live="polite">
         {isHebrew
           ? `עמוד ${currentPage} מתוך ${totalPages}`
           : `Page ${currentPage} of ${totalPages}`
@@ -44,9 +48,10 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
         className="pagination__btn"
         onClick={handleNext}
         disabled={currentPage === totalPages}
+        aria-label={isHebrew ? 'העמוד הבא' : 'Next page'}
       >
         &gt;
       </button>
-    </div>
+    </nav>
   );
 }
