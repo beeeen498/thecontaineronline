@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AiFillInstagram, AiFillFacebook } from "react-icons/ai";
+import { INSTAGRAM_URL, FACEBOOK_URL } from "@/lib/socialLinks";
 import { IoLogoWhatsapp } from "react-icons/io";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTranslations } from "@/hooks/useTranslations";
@@ -74,7 +75,7 @@ export default function Footer() {
         <ul className="footer__socials-list">
           <li>
             <a
-              href="https://www.instagram.com/thecontainer.online/"
+              href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
@@ -84,7 +85,7 @@ export default function Footer() {
           </li>
           <li>
             <a
-              href=""
+              href={FACEBOOK_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Facebook"
