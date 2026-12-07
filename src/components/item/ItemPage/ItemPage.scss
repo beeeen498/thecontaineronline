@@ -110,6 +110,17 @@
     overflow: hidden;
   }
 
+  // invisible button covering the image: click or Enter opens the lightbox
+  &__zoom {
+    position: absolute;
+    inset: 0;
+    z-index: 1; // under the arrows (z-index 2)
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: zoom-in;
+  }
+
   // ─── Arrows ─────────────────────────────────────────────
   &__arrow {
     position: absolute;
@@ -124,8 +135,9 @@
     padding: $spacing-xs;
     z-index: 2;
 
-    .item-page__main-image:hover & {
-      opacity: 1;
+    .item-page__main-image:hover &,
+    .item-page__main-image:focus-within & {
+      opacity: 1; // also when using the keyboard
     }
 
     &--prev {

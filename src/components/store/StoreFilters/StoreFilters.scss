@@ -22,6 +22,13 @@
   }
 
   &__accordion-header {
+    // a <button>: reset the browser's button look
+    width: 100%;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
     display: flex;
     align-items: center;
     justify-content: space-between;

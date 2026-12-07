@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -19,6 +19,16 @@ export default function Nav({ isMenuOpen, onClose }) {
     onClose?.();
     setActiveAnchor("");
   };
+
+  // Escape closes the mobile menu
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isMenuOpen, onClose]);
 
   const scrollToSection = (hash) => {
     const element = document.querySelector(hash);
@@ -93,16 +103,20 @@ export default function Nav({ isMenuOpen, onClose }) {
   return (
     <>
       {/* ─── Desktop Nav ──────────────────────────────────── */}
-      <nav className={`nav ${isHebrew ? "nav--rtl" : ""}`}>
+      <nav className={`nav ${isHebrew ? "nav--rtl" : ""}`} aria-label={isHebrew ? "ראשי" : "Main"}>
         <ul className="nav__list">{navItems}</ul>
       </nav>
 
       {/* ─── Mobile Nav ───────────────────────────────────── */}
-      <div
+      {/* inert while closed: Tab can't reach the hidden links */}
+      <nav
+        id="mobile-menu"
         className={`mobile-nav__menu ${isMenuOpen ? "mobile-nav__menu--open" : ""} ${isHebrew ? "mobile-nav__menu--rtl" : ""}`}
+        inert={!isMenuOpen || undefined}
+        aria-label={isHebrew ? "תפריט" : "Menu"}
       >
         <ul className="mobile-nav__list">{navItems}</ul>
-      </div>
+      </nav>
     </>
   );
 }

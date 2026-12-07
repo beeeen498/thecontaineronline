@@ -12,7 +12,7 @@ for (const language of LANGUAGES) {
       const dialog = page.locator(".cart-drawer[role=dialog]");
       await expect(dialog).toHaveAttribute("inert", ""); // closed: Tab can't reach it
 
-      const cartButton = page.locator(".header__icon-btn[aria-label='Cart']");
+      const cartButton = page.locator("header").getByRole("button", { name: language === "Hebrew" ? "עגלת קניות" : "Cart" });
       await cartButton.focus();
       await page.keyboard.press("Enter");
 
