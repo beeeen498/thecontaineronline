@@ -14,7 +14,7 @@ for (const language of LANGUAGES) {
       // here with a failure, so nothing is sent to Shopify.
       let submitted = false;
       await page.route("**/account/login", (route) => {
-        if (route.request().method() !== "POST") return route.continue();
+        if (route.request().method() !== "POST") return route.fallback(); // fallback, not continue: keeps the Vercel preview header (fixtures.js)
         submitted = true;
         return route.fulfill({ status: 500, body: "mocked failure" });
       });
