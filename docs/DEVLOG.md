@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: one price format everywhere (#22)
+- **What:** every price uses one formatter (`formatPrice` in `src/lib/price.js`): currency sign + thousands separator ("₪1,200", "$350"). "You May Also Like" now shows ₪/$ and the "In Cart" label; the product page shows "₪1,200" (was "₪1200"); order history shows the amount and currency actually paid (from `hyp_amount`/`hyp_currency`) and a translated status (e.g. "שולם" instead of "PAID").
+- **Files:** `src/lib/price.js` (+ tests), store pages, `FeaturedItemsClient.jsx`, `ItemPage.jsx`, `YouMayAlsoLike.jsx`, `CartDrawer.jsx`, `CheckoutPage.jsx`, `AccountPage.jsx`, `shopifyQueries.js` (orders query asks for custom attributes), `translations/index.js`, `e2e/prices.spec.js`.
+- **Why:** prices were formatted 5 different ways; some had no currency sign or the wrong one. A fixed locale (en-US) keeps server and browser output identical.
+
 ## 2026-12-07: prices keep their decimals (#21)
 - **What:** prices are no longer rounded to whole numbers. A ₪49.90 item is now charged ₪49.90 (before: ₪50, while the Shopify order said ₪49.90). Whole amounts are sent to Hyp exactly as before ("350"); decimals as "49.90".
 - **Files:** `src/lib/price.js` (new: `toMoney`, `parseIsraelPrice`, `parseGlobalPrice`, `toHypAmount`) + `price.test.js`, `src/lib/shopifyQueries.js`, `src/app/actions/createHypPayment.js`.

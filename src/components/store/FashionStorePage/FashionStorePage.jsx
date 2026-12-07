@@ -4,28 +4,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTranslations } from "@/hooks/useTranslations";
 import StoreLayout from "@/components/store/StoreLayout/StoreLayout";
+import { productPrice } from "@/lib/price";
 
 // ─── Items Per Page ───────────────────────────────────────────
 const ITEMS_PER_PAGE = 12;
 
 // ─── Format Product ───────────────────────────────────────────
 function formatItem(item, isEnglish) {
-  const globalPrice = item.globalPrice;
-  const israelPrice = parseFloat(item.israelPrice);
-
-  const price = isEnglish
-    ? globalPrice && !isNaN(globalPrice) && globalPrice > 0
-      ? `$${Math.round(globalPrice).toLocaleString()}`
-      : ""
-    : israelPrice && !isNaN(israelPrice)
-      ? `₪${Math.round(israelPrice).toLocaleString()}`
-      : "";
-
   return {
     id: item.id,
     handle: item.handle,
     title: isEnglish ? item.englishName : item.hebrewName,
-    price,
+    price: productPrice(item, isEnglish ? "English" : "Hebrew"),
     imagePath: item.images?.[0] ?? "",
     isInStock: item.inStock,
     typeOfItem: item.typeOfItem,

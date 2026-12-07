@@ -21,6 +21,7 @@ import takingCareData from "@/data/takingCareData";
 import ImagePopUp from "@/components/shared/ImagePopUp/ImagePopUp";
 import { useCart } from "@/contexts/CartContext";
 import "./ItemPage.scss";
+import { productPrice } from "@/lib/price";
 
 // ─── Constants ────────────────────────────────────────────────
 const WHATSAPP_NUMBER = "+972553000357";
@@ -186,16 +187,7 @@ export default function ItemPage({ product, relatedProducts }) {
     : product.hebrewDescription;
 
   // ─── Price ────────────────────────────────────────────
-  const globalPrice = parseFloat(product.globalPrice);
-  const israelPrice = parseFloat(product.israelPrice);
-
-  const price = isHebrew
-    ? israelPrice && !isNaN(israelPrice)
-      ? `₪${Math.round(israelPrice)}`
-      : ""
-    : globalPrice && !isNaN(globalPrice) && globalPrice > 0
-      ? `$${Math.round(globalPrice)}`
-      : "";
+  const price = productPrice(product, language);
 
   // ─── Return Policy ────────────────────────────────────
   const returnPolicy =

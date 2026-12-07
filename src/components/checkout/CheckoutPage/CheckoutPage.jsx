@@ -16,6 +16,7 @@ import {
   validateCheckoutDetails,
 } from "@/lib/checkoutDetails";
 import "./CheckoutPage.scss";
+import { formatPrice, currencyFor } from "@/lib/price";
 
 // ─── Text ─────────────────────────────────────────────────────
 const TEXT = {
@@ -167,7 +168,6 @@ export default function CheckoutPage() {
 
   // ─── Cart lines with our prices ───────────────────────────
   const lines = cart?.lines?.edges || [];
-  const currencySymbol = isHebrew ? "₪" : "$";
   const items = lines.map(({ node: line }) => {
     const matched = products.find((p) =>
       p.variants?.some((v) => v.id === line.merchandise.id),
@@ -189,7 +189,7 @@ export default function CheckoutPage() {
     };
   });
   const total = items.reduce((sum, item) => sum + (item.lineTotal || 0), 0);
-  const formatMoney = (n) => `${currencySymbol}${Math.round(n).toLocaleString()}`;
+  const formatMoney = (n) => formatPrice(n, currencyFor(language));
 
   // ─── Form handlers ────────────────────────────────────────
   const handleChange = (e) => {

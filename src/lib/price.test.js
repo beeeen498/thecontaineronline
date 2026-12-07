@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toMoney, parseGlobalPrice, parseIsraelPrice, toHypAmount } from "@/lib/price";
+import { toMoney, parseGlobalPrice, parseIsraelPrice, toHypAmount, formatPrice, productPrice, orderTotal } from "@/lib/price";
 
 describe("toMoney", () => {
   it("keeps up to 2 decimals instead of rounding to whole numbers", () => {
@@ -45,5 +45,47 @@ describe("toHypAmount", () => {
   it("sends 2 decimals when there are agorot", () => {
     expect(toHypAmount(49.9)).toBe("49.90");
     expect(toHypAmount(49.9 * 3)).toBe("149.70");
+  });
+});
+
+describe("formatPrice", () => {
+  it("adds the currency sign and a thousands separator", () => {
+    expect(formatPrice(1200, "ILS")).toBe("₪1,200");
+    expect(formatPrice(1200, "USD")).toBe("$1,200");
+  });
+  it("shows decimals only when there are agorot/cents", () => {
+    expect(formatPrice(49.9, "ILS")).toBe("₪49.90");
+  });
+  it("returns an empty string for a missing amount", () => {
+    expect(formatPrice(undefined, "ILS")).toBe("");
+  });
+});
+
+describe("productPrice", () => {
+  const product = { israelPrice: 1200, globalPrice: 350 };
+  it("shows the Israel price in ₪ in Hebrew", () => {
+    expect(productPrice(product, "Hebrew")).toBe("₪1,200");
+  });
+  it("shows the global price in $ in English", () => {
+    expect(productPrice(product, "English")).toBe("$350");
+  });
+  it("shows nothing when the product has no price for that language", () => {
+    expect(productPrice({ israelPrice: 1200, globalPrice: null }, "English")).toBe("");
+  });
+});
+
+describe("orderTotal", () => {
+  it("shows what the customer actually paid (from the Hyp attributes)", () => {
+    const order = {
+      currentTotalPrice: { amount: "1200.0", currencyCode: "ILS" },
+      customAttributes: [
+        { key: "hyp_amount", value: "350" },
+        { key: "hyp_currency", value: "USD" },
+      ],
+    };
+    expect(orderTotal(order)).toBe("$350");
+  });
+  it("falls back to Shopify's total and currency", () => {
+    expect(orderTotal({ currentTotalPrice: { amount: "1200.0", currencyCode: "ILS" }, customAttributes: [] })).toBe("₪1,200");
   });
 });

@@ -36,3 +36,40 @@ export function toHypAmount(amount) {
   const money = toMoney(amount);
   return Number.isInteger(money) ? String(money) : money.toFixed(2);
 }
+
+// ─── Display ──────────────────────────────────────────────────
+// One formatter for every price on the site: "₪1,200", "$49.90".
+// A fixed locale (en-US) so the server and the browser always
+// produce the same text. Decimals only when there are agorot/cents.
+export function formatPrice(amount, currency) {
+  const money = toMoney(amount);
+  if (money === null) return "";
+  const decimals = Number.isInteger(money) ? 0 : 2;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(money);
+}
+
+// Hebrew visitors see ₪ (Israel price), everyone else $ (global price).
+export function currencyFor(language) {
+  return language === "Hebrew" ? "ILS" : "USD";
+}
+
+// A product's price for the visitor's language, or "" if it has none.
+export function productPrice(product, language) {
+  const amount = language === "Hebrew" ? product?.israelPrice : product?.globalPrice;
+  return amount > 0 ? formatPrice(amount, currencyFor(language)) : "";
+}
+
+// An order's total as the customer paid it. English orders are kept
+// in ₪ in Shopify; the real paid amount and currency are in the order's
+// hyp_amount / hyp_currency attributes (set at checkout).
+export function orderTotal(order) {
+  const attrs = Object.fromEntries((order?.customAttributes || []).map(({ key, value }) => [key, value]));
+  if (attrs.hyp_amount && attrs.hyp_currency) return formatPrice(attrs.hyp_amount, attrs.hyp_currency);
+  const total = order?.currentTotalPrice;
+  return total ? formatPrice(total.amount, total.currencyCode) : "";
+}

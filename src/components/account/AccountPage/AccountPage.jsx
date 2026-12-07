@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCustomer } from "@/contexts/CustomerContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useTranslations } from "@/hooks/useTranslations";
+import { orderTotal } from "@/lib/price";
 import "./AccountPage.scss";
 
 // ─── AccountPage ──────────────────────────────────────────────
@@ -21,6 +23,7 @@ export default function AccountPage() {
   } = useCustomer();
   const { language } = useLanguage();
   const isHebrew = language === "Hebrew";
+  const t = useTranslations();
   const router = useRouter();
 
   // ─── Active Tab State ─────────────────────────────────
@@ -247,10 +250,10 @@ export default function AccountPage() {
                     {/* Order Details */}
                     <div className="account-page__order-details">
                       <span className="account-page__order-status">
-                        {order.financialStatus}
+                        {t.orderStatus[order.financialStatus] || order.financialStatus}
                       </span>
                       <span className="account-page__order-total">
-                        ₪{Math.round(order.currentTotalPrice.amount)}
+                        {orderTotal(order)}
                       </span>
                     </div>
 
