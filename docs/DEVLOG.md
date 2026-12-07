@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: keyboard access part C: reduced motion, Hebrew arrows (#26)
+- **What:** when the device asks for less motion, animations and transitions stop (loading shimmer, quote fades, cart bounce, slide-ins), scrolling jumps instead of gliding, and the hero video stays paused. In Hebrew, the gallery and lightbox arrows follow the reading direction ("previous" on the right, pointing right; → goes back).
+- **Files:** `src/lib/motion.js` (new), `globals.scss`, `Hero.jsx`, `Nav.jsx`, `AnchorScroll.jsx`, `ItemPage.scss`, `ImagePopUp.jsx/.scss`, `e2e/motion-rtl.spec.js`.
+- **Why:** motion can make some visitors dizzy; mirrored arrows confused Hebrew readers.
+
 ## 2026-12-07: the site builds without Shopify keys (#10)
 - **What:** the Shopify client is created on first use (a request without keys fails with "Shopify is not set up: missing …"), and `sitemap.xml` is made on request instead of during the build (new products appear right away; the product list is still cached 60 s). CI skips the end-to-end tests when the Shopify secrets aren't available (Dependabot) and says so.
 - **Files:** `src/lib/shopify.js` + test, `src/app/sitemap.js`, `.github/workflows/ci.yml`, `e2e/sitemap.spec.js`, `README.md`.

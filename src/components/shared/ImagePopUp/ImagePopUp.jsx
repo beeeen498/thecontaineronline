@@ -36,13 +36,14 @@ export default function ImagePopUp({
   useEffect(() => {
     const handleKey = (e) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") onNavigate("prev");
-      if (e.key === "ArrowRight") onNavigate("next");
+      // In Hebrew the gallery reads right-to-left: → is "previous"
+      if (e.key === "ArrowLeft") onNavigate(isHebrew ? "next" : "prev");
+      if (e.key === "ArrowRight") onNavigate(isHebrew ? "prev" : "next");
     };
 
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [onClose, onNavigate]);
+  }, [onClose, onNavigate, isHebrew]);
 
   // ─── Prevent body scroll ──────────────────────────────
   useEffect(() => {
@@ -66,7 +67,7 @@ export default function ImagePopUp({
 
   return (
     <div
-      className="image-popup"
+      className={`image-popup ${isHebrew ? "image-popup--rtl" : ""}`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
