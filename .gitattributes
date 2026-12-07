@@ -1,0 +1,3 @@
+# Log files where every branch adds entries: on merge, keep both sides.
+docs/DEVLOG.md merge=union
+docs/DEBUG.md merge=union
