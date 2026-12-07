@@ -21,6 +21,7 @@
   top: 0;
   right: 0;
   height: 100%;
+  height: 100dvh; // the visible height on phones (iPhone's toolbar doesn't cover the checkout button)
   width: 400px;
   max-width: 90vw;
   background-color: $color-white;
@@ -64,7 +65,8 @@
     border: none;
     cursor: pointer;
     color: $color-black;
-    padding: 0;
+    padding: 10px; // 44px touch area around the 24px icon
+    margin: -10px;
     display: flex;
     transition: opacity 0.2s ease;
 
@@ -88,6 +90,7 @@
   &__items {
     flex: 1;
     overflow-y: auto;
+    overscroll-behavior: contain; // scrolling the list doesn't scroll the page behind
     padding: $spacing-md $spacing-lg;
     display: flex;
     flex-direction: column;
@@ -146,7 +149,8 @@
     border: none;
     cursor: pointer;
     color: $color-text-secondary;
-    padding: 0;
+    padding: 13px; // 44px touch area around the 18px icon
+    margin: -13px;
     transition: color 0.2s ease;
 
     &:hover {
@@ -167,10 +171,11 @@
     margin-top: $spacing-xs;
 
     button {
+      position: relative;
       background: none;
       border: 1px solid $color-border;
-      width: 24px;
-      height: 24px;
+      width: 32px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -185,6 +190,13 @@
         opacity: 0.4;
         cursor: default;
       }
+
+      // invisible edge that makes the touch area 44px
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -6px;
+      }
     }
 
     span {
@@ -193,18 +205,20 @@
       min-width: 20px;
       text-align: center;
     }
+  }
 
-    &__max-stock {
-      font-size: 0.6875rem;
-      color: $color-text-secondary;
-      margin: $spacing-xs 0 0;
-      font-style: italic;
-    }
+  // (was nested inside &__quantity, so it compiled to a class that doesn't exist)
+  &__max-stock {
+    font-size: 0.6875rem;
+    color: $color-text-secondary;
+    margin: $spacing-xs 0 0;
+    font-style: italic;
   }
 
   // ─── Footer ─────────────────────────────────────────────────
   &__footer {
     padding: $spacing-lg;
+    padding-bottom: calc(#{$spacing-lg} + env(safe-area-inset-bottom));
     border-top: 1px solid $color-border;
     display: flex;
     flex-direction: column;
