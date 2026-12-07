@@ -9,6 +9,16 @@ export const LANGUAGES = ["English", "Hebrew"];
 export const test = base.extend({
   language: ["English", { option: true }],
   context: async ({ context, baseURL, language }, provide) => {
+    // Vercel preview links are private: send the bypass secret, but only
+    // to the preview itself (see playwright.config.mjs).
+    const secret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+    if (secret && baseURL.includes(".vercel.app")) {
+      await context.route(`${new URL(baseURL).origin}/**`, (route) =>
+        route.continue({
+          headers: { ...route.request().headers(), "x-vercel-protection-bypass": secret, "x-vercel-set-bypass-cookie": "true" },
+        }),
+      );
+    }
     await context.addCookies([{ name: "language", value: language, url: baseURL }]);
     // The cookie banner sits over the page bottom; treat it as answered.
     await context.addInitScript(() => {
