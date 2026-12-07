@@ -5,6 +5,7 @@ import { getCart, getVariantPricing, getCustomer } from "@/lib/shopifyQueries";
 import { createDraftOrder } from "@/lib/shopifyAdmin";
 import { validateCheckoutDetails } from "@/lib/checkoutDetails";
 import { CUSTOMER_COOKIE } from "@/lib/session";
+import { toMoney, toHypAmount } from "@/lib/price";
 
 const HYP_BASE_URL = "https://pay.hyp.co.il/p/";
 // Where Hyp sends the customer back. Override with SITE_URL in
@@ -89,13 +90,13 @@ export async function createHypPayment({ cartId, language, details: rawDetails }
       if (!price || price <= 0) {
         return { success: false, error: "missing_price" };
       }
-      amount += price * line.quantity;
+      amount = toMoney(amount + price * line.quantity);
       summary.push(`${line.quantity} × ${pricing[line.variantId].title}`);
     }
 
     // ─── Record pending order in Shopify ───────────────────
     const attributes = [
-      { key: "hyp_amount", value: String(amount) },
+      { key: "hyp_amount", value: toHypAmount(amount) },
       { key: "hyp_currency", value: currency },
       { key: "language", value: isHebrew ? "Hebrew" : "English" },
     ];
@@ -105,7 +106,7 @@ export async function createHypPayment({ cartId, language, details: rawDetails }
     const draftOrder = await createDraftOrder({
       lines,
       attributes,
-      note: `Awaiting Hyp payment: ${amount} ${currency}`,
+      note: `Awaiting Hyp payment: ${toHypAmount(amount)} ${currency}`,
       details,
       customerId: await currentCustomerId(),
     });
@@ -129,7 +130,7 @@ export async function createHypPayment({ cartId, language, details: rawDetails }
       Masof: TERMINAL,
       KEY: API_KEY,
       PassP: PASS_P,
-      Amount: String(amount),
+      Amount: toHypAmount(amount),
       Coin: coin,
       Order: orderId,
       Info: summary.join(", ").slice(0, 250),

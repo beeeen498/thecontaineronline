@@ -1,5 +1,6 @@
 // ─── Shopify Queries ──────────────────────────────────────────
 import client from "./shopify";
+import { parseGlobalPrice, parseIsraelPrice } from "./price";
 
 // ─── Helper — parse metafields into a key/value object ────────
 function parseMeta(metafields) {
@@ -10,24 +11,7 @@ function parseMeta(metafields) {
   return meta;
 }
 
-// ─── Helper — price rules (shared by display and checkout) ────
-// globalPrice: USD price from the "globalprice" metafield (money JSON or number)
-// israelPrice: ILS price = product's lowest variant price
-export function parseGlobalPrice(value) {
-  if (!value) return null;
-  try {
-    const parsed = JSON.parse(value);
-    const amount = typeof parsed === "object" ? parsed?.amount : parsed;
-    return amount ? Math.round(parseFloat(amount)) : null;
-  } catch {
-    const amount = Math.round(parseFloat(value));
-    return Number.isFinite(amount) ? amount : null;
-  }
-}
-
-export function parseIsraelPrice(minVariantPriceAmount) {
-  return Math.round(parseFloat(minVariantPriceAmount));
-}
+// Price rules (shared by display and checkout) live in ./price.js
 
 // ─── Helper — build product object from node + meta ───────────
 function buildProduct(node, meta) {

@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: prices keep their decimals (#21)
+- **What:** prices are no longer rounded to whole numbers. A ₪49.90 item is now charged ₪49.90 (before: ₪50, while the Shopify order said ₪49.90). Whole amounts are sent to Hyp exactly as before ("350"); decimals as "49.90".
+- **Files:** `src/lib/price.js` (new: `toMoney`, `parseIsraelPrice`, `parseGlobalPrice`, `toHypAmount`) + `price.test.js`, `src/lib/shopifyQueries.js`, `src/app/actions/createHypPayment.js`.
+- **Why:** what is shown must be what is charged. No effect today (all prices are whole numbers).
+
 ## 2026-12-07: e2e tests can run on Vercel preview links
 - **What:** `E2E_BASE_URL=$(scripts/preview-url.sh) pnpm test:e2e` runs the tests on the current commit's private Vercel preview, using the Protection Bypass secret from `.env.local`. Added `.env.example` with every variable name.
 - **Files:** `playwright.config.mjs`, `e2e/fixtures.js`, `scripts/preview-url.sh`, `.env.example`, `.gitignore`, `README.md`.
