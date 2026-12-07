@@ -1,6 +1,6 @@
 # To-do
 
-Working branch: `security-fixes` · Full details for each item are in [upgrade.md](upgrade.md).
+Work happens on one branch per task, merged by pull request · Full details for each item are in [upgrade.md](upgrade.md) · Log: [docs/DEVLOG.md](docs/DEVLOG.md)
 
 ## Before merging `security-fixes` into `main`
 - [ ] **Check Hyp's dashboard first:** where are the success / error return pages set? (Hyp's docs say it's a terminal setting, so our `SuccessUrl` might be ignored and Hyp might always return to the live site.)
@@ -18,6 +18,10 @@ Working branch: `security-fixes` · Full details for each item are in [upgrade.m
   - [ ] Cancel on the Hyp page → "Payment Failed" page, no order created
 - [x] Merge into `main` and deploy (pushed 2026-11-23, `dda7c97`) — paid test still to do on the live site
 
+## Your part (2026-12-07 work)
+- [ ] **Vercel → Settings → Environment Variables:** add `CRON_SECRET` (a long random value, 32+ characters) for **Production**, then redeploy. Until then the daily draft clean-up refuses to run (503)
+- [ ] Next day: Vercel → Settings → Cron Jobs shows a run of `/api/cron/cleanup-drafts` with status 200
+
 ## Right after deploying (only work on the live domain)
 - [ ] GitHub → Actions: the first CI run (audit, lint, build) is green
 - [x] Contact form works on the live site (message received); Turnstile switched to **Invisible** mode in Cloudflare
@@ -32,7 +36,6 @@ Working branch: `security-fixes` · Full details for each item are in [upgrade.m
 - [ ] Optional: move to Shopify Customer Account API (newer login system, Shopify-hosted login page)
 
 ## Open questions / follow-ups
-- [ ] Abandoned checkouts leave open draft orders in Shopify: delete them from time to time, or automate it
 - [ ] Two buyers paying for the same one-of-a-kind item at the same moment could both succeed: add rate limiting + a short stock hold later (see report.md)
 - [ ] Optional: Shopify's suggestions for Inventory Manager (IP restrictions, expiring access tokens)
 
@@ -41,6 +44,7 @@ Working branch: `security-fixes` · Full details for each item are in [upgrade.m
 - [ ] **VAT (ask your accountant): עוסק פטור or עוסק מורשה?** Exempt dealer → tax-exempt orders are exactly right. Licensed dealer → still fine; optionally switch Shopify to "prices include tax" so reports show the VAT (needs a small code change). Orders are created tax-exempt so the total matches the price paid. Alternative: Shopify Settings → Taxes → "All prices include tax" (orders then show VAT inside the price). See report.md.
 
 ## Done
+- [x] 2026-12-07: tests (Vitest + Playwright, also on Vercel previews), Facebook links, prices (decimals + one format), account forms, contact form, cart drawer, keyboard/screen-reader access (3 parts), build without Shopify keys, dependency updates (Next 16.5.0), daily clean-up of abandoned drafts. PRs #31–#45, see docs/DEVLOG.md
 - [x] Product photos load straight from Shopify's CDN (resized, WebP) instead of Vercel's image optimizer, whose plan limit was blocking new photos with 402 (2026-11-26)
 - [x] Store pages: in-stock items first, out-of-stock last, each group in the collection's drag-and-drop order from Shopify (2026-11-26)
 - [x] Site-wide scrolling banner at the top ("FREE SHIPPING · 100% LEGIT"), replacing the About section's marquee; About grid keeps its shape (2026-11-26)
