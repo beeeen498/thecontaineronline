@@ -131,6 +131,10 @@ export default function ContactUs() {
           <input
             type="text"
             name="fullName"
+            aria-label={t.contact.fullName}
+            aria-invalid={errors.fullName ? true : undefined}
+            aria-describedby={errors.fullName ? 'contact-fullName-error' : undefined}
+            autoComplete="name"
             placeholder={t.contact.fullName}
             maxLength={100}
             value={formData.fullName}
@@ -138,40 +142,52 @@ export default function ContactUs() {
             dir={isHebrew ? 'rtl' : 'ltr'}
           />
           {errors.fullName && (
-            <span className="contact__error">{t.contact.errors[errors.fullName]}</span>
+            <span id="contact-fullName-error" className="contact__error">{t.contact.errors[errors.fullName]}</span>
           )}
 
           {/* phone */}
           <input
             type="tel"
             name="phone"
+            aria-label={t.contact.phone}
+            aria-invalid={errors.phone ? true : undefined}
+            aria-describedby={errors.phone ? 'contact-phone-error' : undefined}
+            autoComplete="tel"
             placeholder={t.contact.phone}
             maxLength={30}
             value={formData.phone}
             onChange={handleChange}
-            dir={isHebrew ? 'rtl' : 'ltr'}
+            dir="ltr" /* typed left-to-right in both languages (@, +972-…) */
           />
           {errors.phone && (
-            <span className="contact__error">{t.contact.errors[errors.phone]}</span>
+            <span id="contact-phone-error" className="contact__error">{t.contact.errors[errors.phone]}</span>
           )}
 
           {/* email */}
           <input
             type="email"
             name="email"
+            aria-label={t.contact.email}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? 'contact-email-error' : undefined}
+            autoComplete="email"
+            spellCheck={false}
             placeholder={t.contact.email}
             maxLength={200}
             value={formData.email}
             onChange={handleChange}
-            dir={isHebrew ? 'rtl' : 'ltr'}
+            dir="ltr" /* typed left-to-right in both languages (@, +972-…) */
           />
           {errors.email && (
-            <span className="contact__error">{t.contact.errors[errors.email]}</span>
+            <span id="contact-email-error" className="contact__error">{t.contact.errors[errors.email]}</span>
           )}
 
           {/* message */}
           <textarea
             name="message"
+            aria-label={t.contact.message}
+            aria-invalid={errors.message ? true : undefined}
+            aria-describedby={errors.message ? 'contact-message-error' : undefined}
             placeholder={t.contact.message}
             maxLength={5000}
             value={formData.message}
@@ -179,7 +195,7 @@ export default function ContactUs() {
             dir={isHebrew ? 'rtl' : 'ltr'}
           />
           {errors.message && (
-            <span className="contact__error">{t.contact.errors[errors.message]}</span>
+            <span id="contact-message-error" className="contact__error">{t.contact.errors[errors.message]}</span>
           )}
 
           {/* honeypot — hidden from people and screen readers, bots fill it */}
@@ -214,8 +230,11 @@ export default function ContactUs() {
             className={`contact__btn ${isSent ? 'contact__btn--sent' : ''}`}
             disabled={isLoading || isSent}
           >
-            {isSent ? t.contact.sent : isLoading ? '...' : t.contact.send}
+            {isSent ? t.contact.sent : isLoading ? t.contact.sending : t.contact.send}
           </button>
+
+          {/* announces "sent" to screen readers (the button text alone isn't read out) */}
+          <p className="contact__status" role="status">{isSent ? t.contact.sent : ''}</p>
 
         </form>
 
