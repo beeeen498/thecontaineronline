@@ -2,6 +2,13 @@
 
 One entry per bug fixed: symptom, error, cause, fix, lesson. Newest first.
 
+## 2026-12-07: sitemap and clean-up tests failed only on Vercel previews
+- **Symptom:** `e2e/sitemap.spec.js` and `e2e/cleanup-route.spec.js` passed locally but failed on the preview link.
+- **Error:** non-200 status / missing products (Vercel's login page answered instead of the site).
+- **Cause:** these tests used Playwright's `request` fixture, which doesn't go through the browser context's routes, so the Vercel bypass header was never added.
+- **Fix:** `apiRequest(page)` in `e2e/fixtures.js`: open a page first (which sets Vercel's bypass cookie), then use `page.request`, which shares the cookies. Live site checked by hand meanwhile: sitemap lists 96 products, clean-up route refuses (503 until `CRON_SECRET` is set).
+- **Lesson:** test helpers that add auth must cover every way a test makes requests; and read the full test summary, not just the last lines (my merge script missed the failure count and merged #43).
+
 ## 2026-12-07: Dependabot pull requests failed CI at the build
 - **Symptom:** every Dependabot PR showed a red CI check.
 - **Error:** `Failed to collect page data for /sitemap.xml` ← `Storefront API Client: a valid store domain ("undefined") must be provided`.

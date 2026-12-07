@@ -32,6 +32,14 @@ export const test = base.extend({
 
 export { expect };
 
+// HTTP requests without a page (sitemap, API routes). Opens the home
+// page first so that, on a Vercel preview, the bypass cookie is set;
+// page.request shares the page's cookies.
+export async function apiRequest(page) {
+  await page.goto("/");
+  return page.request;
+}
+
 // First in-stock product page linked from the fashion store.
 export async function openFirstProduct(page) {
   await page.goto("/fashion");
