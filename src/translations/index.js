@@ -67,7 +67,8 @@ export const translations = {
         message: "Message is required.",
         sendFailed: "Message could not be sent. Please try again or contact us on WhatsApp.",
         rateLimited: "Too many messages. Please try again in a few minutes.",
-        captcha: "Please complete the security check above the Send button.",
+        captcha: "The security check isn't finished yet. Please wait a few seconds and try again.",
+        captchaFailed: "The security check couldn't load. Please refresh the page, or contact us on WhatsApp.",
       },
     },
 
@@ -196,7 +197,8 @@ export const translations = {
         message: "שדה הודעה חובה.",
         sendFailed: "לא ניתן לשלוח את ההודעה. נסו שוב או פנו אלינו בוואטסאפ.",
         rateLimited: "נשלחו יותר מדי הודעות. נסו שוב בעוד כמה דקות.",
-        captcha: "נא להשלים את בדיקת האבטחה שמעל כפתור השליחה.",
+        captcha: "בדיקת האבטחה עוד לא הסתיימה. נא להמתין כמה שניות ולנסות שוב.",
+        captchaFailed: "לא ניתן היה לטעון את בדיקת האבטחה. נא לרענן את הדף, או לפנות אלינו בוואטסאפ.",
       },
     },
 

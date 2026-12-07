@@ -24,3 +24,45 @@ export function isAbandonedCheckout(draft, cutoff) {
     new Date(draft.createdAt) < cutoff
   );
 }
+
+// ─── Time limit ───────────────────────────────────────────────
+// Vercel stops the clean-up after 60 s. It stops itself after 50 s,
+// and whatever is left is done the next day.
+export const TIME_BUDGET_MS = 50 * 1000;
+
+// Returns a function that tells whether the time is up.
+export function deadline(budgetMs = TIME_BUDGET_MS, clock = Date.now) {
+  const end = clock() + budgetMs;
+  return () => clock() > end;
+}
+
+// ─── Reading page by page ─────────────────────────────────────
+// `fetchPage(after)` returns one page: { nodes, pageInfo }. Reads
+// pages until the last one, or until the time is up.
+export async function readAllPages(fetchPage, outOfTime) {
+  const items = [];
+  let after = null;
+  do {
+    const { nodes, pageInfo } = await fetchPage(after);
+    items.push(...nodes);
+    after = pageInfo.hasNextPage ? pageInfo.endCursor : null;
+  } while (after && !outOfTime());
+  return { items, complete: !after };
+}
+
+// ─── Deleting until the time is up ────────────────────────────
+export async function deleteDrafts(drafts, deleteOne, outOfTime) {
+  const deleted = [];
+  const failed = [];
+  for (const draft of drafts) {
+    if (outOfTime()) break;
+    try {
+      await deleteOne(draft.id);
+      deleted.push(draft.name);
+    } catch (err) {
+      console.error("Draft clean-up: could not delete", draft.name, err.message);
+      failed.push(draft.name);
+    }
+  }
+  return { deleted, failed, left: drafts.length - deleted.length - failed.length };
+}

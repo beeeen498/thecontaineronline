@@ -8,9 +8,10 @@
 // Environment Variables, Production. Without it this route refuses.
 import { timingSafeEqual } from "node:crypto";
 import { listOldPendingDrafts, deleteDraftOrder } from "@/lib/shopifyAdmin";
-import { cutoffDate, isAbandonedCheckout } from "@/lib/draftCleanup";
+import { cutoffDate, isAbandonedCheckout, deadline, deleteDrafts } from "@/lib/draftCleanup";
 
 export const dynamic = "force-dynamic"; // run on every call, never cached
+export const maxDuration = 60; // seconds Vercel lets this run
 
 function authorized(header, secret) {
   const a = Buffer.from(header || "");
@@ -28,27 +29,30 @@ export async function GET(request) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
+  // Reading and deleting share one time limit; the rest go tomorrow.
+  const outOfTime = deadline();
   const cutoff = cutoffDate();
-  let candidates;
+  let list;
   try {
-    candidates = await listOldPendingDrafts(cutoff);
+    list = await listOldPendingDrafts(cutoff, outOfTime);
   } catch (err) {
     console.error("Draft clean-up: could not list drafts:", err.message);
     return Response.json({ error: "shopify_failed" }, { status: 502 });
   }
 
-  const deleted = [];
-  const failed = [];
-  for (const draft of candidates.filter((d) => isAbandonedCheckout(d, cutoff))) {
-    try {
-      await deleteDraftOrder(draft.id);
-      deleted.push(draft.name);
-    } catch (err) {
-      console.error("Draft clean-up: could not delete", draft.name, err.message);
-      failed.push(draft.name);
-    }
-  }
+  const toDelete = list.items.filter((d) => isAbandonedCheckout(d, cutoff));
+  const { deleted, failed, left } = await deleteDrafts(toDelete, deleteDraftOrder, outOfTime);
 
-  console.log(`Draft clean-up: deleted ${deleted.length} (${deleted.join(", ") || "none"}), failed ${failed.length}`);
-  return Response.json({ deleted, failed }, { status: failed.length ? 207 : 200 });
+  const outOfTimeNote = [
+    left ? `${left} left for tomorrow` : "",
+    list.complete ? "" : "more not read yet",
+  ].filter(Boolean);
+  console.log(
+    `Draft clean-up: deleted ${deleted.length} (${deleted.join(", ") || "none"}), failed ${failed.length}` +
+      (outOfTimeNote.length ? `, out of time: ${outOfTimeNote.join(", ")}` : ""),
+  );
+  return Response.json(
+    { deleted, failed, left, complete: list.complete },
+    { status: failed.length ? 207 : 200 },
+  );
 }

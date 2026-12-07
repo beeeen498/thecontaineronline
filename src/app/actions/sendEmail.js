@@ -3,6 +3,7 @@
 import { headers } from 'next/headers';
 import { Resend } from 'resend';
 import { verifyTurnstile } from '@/lib/turnstile';
+import { clientIp, createRateLimiter } from '@/lib/rateLimit';
 
 // ─── Resend Client ────────────────────────────────────────────
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -18,24 +19,7 @@ const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const PHONE_RE = /^[0-9+\-()\s]{6,30}$/;
 
 // ─── Basic rate limit: 3 messages per 10 minutes per visitor ──
-// In-memory, so it resets when the server restarts and is per
-// server instance — enough to stop casual scripted spam.
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 3;
-const recent = new Map();
-
-function isRateLimited(key) {
-  const now = Date.now();
-  const hits = (recent.get(key) || []).filter((t) => now - t < WINDOW_MS);
-  if (hits.length >= MAX_PER_WINDOW) {
-    recent.set(key, hits);
-    return true;
-  }
-  hits.push(now);
-  recent.set(key, hits);
-  if (recent.size > 5000) recent.clear(); // keep memory bounded
-  return false;
-}
+const isRateLimited = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 3 });
 
 // ─── Helpers ──────────────────────────────────────────────────
 function escapeHtml(value) {
@@ -71,7 +55,7 @@ export async function sendContactEmail(input) {
     }
 
     const h = await headers();
-    const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown';
+    const ip = clientIp(h);
 
     // ─── Human check (Cloudflare Turnstile) ─────────────────
     if (!(await verifyTurnstile(data.turnstileToken, ip))) {

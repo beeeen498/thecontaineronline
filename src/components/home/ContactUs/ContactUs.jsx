@@ -42,6 +42,12 @@ export default function ContactUs() {
   // widget to get a fresh one after each send attempt.
   const [turnstileToken, setTurnstileToken] = useState(null);
   const [turnstileKey, setTurnstileKey] = useState(0);
+  // True when Cloudflare's check couldn't run (blocked, down, ...)
+  const [turnstileFailed, setTurnstileFailed] = useState(false);
+  const handleTurnstileToken = (token) => {
+    setTurnstileToken(token);
+    if (token) setTurnstileFailed(false);
+  };
 
   // ─── Handlers ───────────────────────────────────────────
   const handleChange = (e) => {
@@ -82,7 +88,7 @@ export default function ContactUs() {
 
     setSendError(null);
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
-      setSendError('captcha');
+      setSendError(turnstileFailed ? 'captchaFailed' : 'captcha');
       return;
     }
 
@@ -216,7 +222,8 @@ export default function ContactUs() {
               key={turnstileKey}
               siteKey={TURNSTILE_SITE_KEY}
               language={language}
-              onToken={setTurnstileToken}
+              onToken={handleTurnstileToken}
+              onError={() => setTurnstileFailed(true)}
             />
           )}
 

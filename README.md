@@ -36,6 +36,7 @@ Two kinds of tests:
   ```
   Preview links are private; the tests get through with `VERCEL_AUTOMATION_BYPASS_SECRET` from `.env.local`, sent only to the preview (never to Shopify).
   The build reads Shopify from `.env.local`. The tests create real (empty, harmless) Shopify carts but never send anything to Hyp.
+  CI builds with Cloudflare's public "always fails" Turnstile test keys, so the checkout bot-check test runs there and no test can start a real payment.
 
 **Before a pull request:** `pnpm lint && pnpm test && pnpm test:e2e`. CI runs the same on every push.
 
@@ -51,7 +52,7 @@ Put these in `.env.local` (never commit it; `.env.example` lists the names), and
 | `HYP_TERMINAL_NUMBER`, `HYP_API_KEY`, `HYP_PASS_P` | Hyp Pay terminal credentials |
 | `RESEND_API_KEY` | Sending contact-form emails |
 | `CONTACT_FROM_EMAIL` | _Optional._ Sender for contact emails once your domain is verified in Resend |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | _Optional._ Cloudflare Turnstile "are you human" check on the contact form (Cloudflare → Turnstile). Without them the form still works (hidden trap field + rate limit) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | _Optional._ Cloudflare Turnstile "are you human" check on the contact form and checkout (Cloudflare → Turnstile). Without them both still work, protected only by a per-visitor limit (and a hidden trap field on the contact form). Real keys for **Production** only; for **Preview** use Cloudflare's public test keys `1x00000000000000000000AA` / `1x0000000000000000000000000000000AA` (the real widget only allows the live domain) |
 | `SHOPIFY_WEBHOOK_TOKEN` | Long random secret for `/api/shopify-webhook` (instant product updates). Set up the Shopify side once with `node --env-file=.env.local scripts/shopify-webhooks.mjs --create` |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | _Tests only._ Lets the end-to-end tests open private Vercel preview links (Vercel → Settings → Deployment Protection → Protection Bypass for Automation) |
 | `CRON_SECRET` | Long random value (32+ characters) that locks the daily clean-up of abandoned checkouts (`/api/cron/cleanup-drafts`). Vercel sends it automatically; set it in Vercel for **Production** |
