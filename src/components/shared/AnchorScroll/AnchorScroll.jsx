@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { scrollBehavior } from '@/lib/motion';
 
 // ─── AnchorScroll ─────────────────────────────────────────────
 // Handles smooth scrolling to anchor links
@@ -28,7 +29,7 @@ export default function AnchorScroll() {
       }
 
       const top = element.getBoundingClientRect().top + window.scrollY - offset - 16;
-      window.scrollTo({ top, behavior: 'smooth' });
+      window.scrollTo({ top, behavior: scrollBehavior() });
     };
 
     attemptScroll();

@@ -1,9 +1,11 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { AiFillInstagram, AiFillFacebook } from 'react-icons/ai';
 import { INSTAGRAM_URL, FACEBOOK_URL } from '@/lib/socialLinks';
 import { IoLogoWhatsapp } from 'react-icons/io';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { prefersReducedMotion } from '@/lib/motion';
 import './Hero.scss';
 
 // ─── Social Links ─────────────────────────────────────────────
@@ -16,6 +18,12 @@ const WHATSAPP_NUMBER = '+972553000357';
 export default function Hero() {
   const { language } = useLanguage();
   const isHebrew = language === 'Hebrew';
+
+  // ─── Reduced motion: keep the video still ────────────
+  const videoRef = useRef(null);
+  useEffect(() => {
+    if (prefersReducedMotion()) videoRef.current?.pause();
+  }, []);
 
   const handleWhatsapp = () => {
     const message = isHebrew ? 'שלום! יש לי שאלה :)' : 'Hello! I have a question :)';
@@ -50,6 +58,7 @@ export default function Hero() {
         {/* ─── Video ────────────────────────────────────── */}
         <div className="hero__video-wrapper">
           <video
+            ref={videoRef}
             autoPlay
             loop
             muted

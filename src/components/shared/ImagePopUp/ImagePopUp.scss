@@ -66,6 +66,21 @@
     &--next {
       right: $spacing-lg;
     }
+
+    // Hebrew: "previous" on the right, pointing right
+    .image-popup--rtl &--prev {
+      left: auto;
+      right: $spacing-lg;
+    }
+
+    .image-popup--rtl &--next {
+      right: auto;
+      left: $spacing-lg;
+    }
+
+    .image-popup--rtl & svg {
+      transform: scaleX(-1);
+    }
   }
 
   // ─── Counter ────────────────────────────────────────────

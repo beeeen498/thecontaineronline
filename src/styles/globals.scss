@@ -65,6 +65,21 @@ main:focus {
   }
 }
 
+// ─── Reduced motion ───────────────────────────────────────────
+// When the device asks for less motion: no animations, instant
+// transitions, no smooth scrolling (loading shimmer, quote fades,
+// cart bounce, slide-ins…). The hero video is paused in Hero.jsx.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 // ─── Layout ───────────────────────────────────────────────────
 .top-bar {
   position: fixed;

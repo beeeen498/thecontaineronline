@@ -7,6 +7,15 @@ Short dated entries: what changed, which files, why. Newest first.
 - **Files:** `src/lib/draftCleanup.js` + test, `src/lib/shopifyAdmin.js` (`listOldPendingDrafts`, `deleteDraftOrder`), `src/app/api/cron/cleanup-drafts/route.js`, `vercel.json`, `e2e/cleanup-route.spec.js`, `README.md`, `.env.example`.
 - **Why:** every unpaid checkout left a draft in Shopify Admin forever. 7 days leaves plenty of time for a shopper who is still paying.
 
+## 2026-12-07: keyboard access part C: reduced motion, Hebrew arrows (#26)
+- **What:** when the device asks for less motion, animations and transitions stop (loading shimmer, quote fades, cart bounce, slide-ins), scrolling jumps instead of gliding, and the hero video stays paused. In Hebrew, the gallery and lightbox arrows follow the reading direction ("previous" on the right, pointing right; → goes back).
+- **Files:** `src/lib/motion.js` (new), `globals.scss`, `Hero.jsx`, `Nav.jsx`, `AnchorScroll.jsx`, `ItemPage.scss`, `ImagePopUp.jsx/.scss`, `e2e/motion-rtl.spec.js`.
+- **Why:** motion can make some visitors dizzy; mirrored arrows confused Hebrew readers.
+
+## 2026-12-07: the site builds without Shopify keys (#10)
+- **What:** the Shopify client is created on first use (a request without keys fails with "Shopify is not set up: missing …"), and `sitemap.xml` is made on request instead of during the build (new products appear right away; the product list is still cached 60 s). CI skips the end-to-end tests when the Shopify secrets aren't available (Dependabot) and says so.
+- **Files:** `src/lib/shopify.js` + test, `src/app/sitemap.js`, `.github/workflows/ci.yml`, `e2e/sitemap.spec.js`, `README.md`.
+- **Why:** Dependabot's pull requests failed CI at the build (`Failed to collect page data for /sitemap.xml`), because they can't read repository secrets.
 ## 2026-12-07: keyboard access part B: menus, filters, gallery (#26)
 - **What:** the phone menu button says whether the menu is open (`aria-expanded`), the closed menu can't be reached with Tab (`inert`), Escape closes it. Store filter headers are buttons with `aria-expanded`; the phone filter panel closes with Escape and its ✕ has a name. Gallery arrows appear on keyboard focus too; the main image opens with Enter (an invisible zoom button); the lightbox is a dialog that takes focus and gives it back. Header and gallery icon buttons have Hebrew names.
 - **Files:** `Header.jsx`, `Nav.jsx`, `TopBar.jsx`, `StoreFilters.jsx/.scss`, `StoreLayout.jsx`, `ItemPage.jsx/.scss`, `ImagePopUp.jsx`, `e2e/menus-gallery.spec.js`, `e2e/cart-drawer.spec.js`.

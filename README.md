@@ -70,7 +70,7 @@ Put these in `.env.local` (never commit it; `.env.example` lists the names), and
 - **Customer login:** the Shopify customer token is kept in an httpOnly cookie by server actions (`src/app/actions/customer.js`).
 - **Caching:** product data is cached for 60 seconds (`src/lib/catalog.js`). Shopify calls `/api/shopify-webhook` when products, stock or collections change, which clears it immediately.
 - **Security headers:** see `next.config.mjs`. The Content-Security-Policy is enforced: a new outside script, font or image host must be added there.
-- **CI:** `.github/workflows/ci.yml` runs audit, lint, unit tests, build and end-to-end tests on every push. It needs the two `NEXT_PUBLIC_SHOPIFY_*` values as GitHub repository secrets.
+- **CI:** `.github/workflows/ci.yml` runs audit, lint, unit tests, build and end-to-end tests on every push. The build needs no Shopify access (the Shopify client is created on first use, and the sitemap is made on request). The end-to-end tests need the two `NEXT_PUBLIC_SHOPIFY_*` values as GitHub repository secrets; Dependabot pull requests can't read them, so there the end-to-end tests are skipped: run `pnpm test:e2e` locally before merging one.
 
 ## Project docs
 
