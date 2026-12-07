@@ -59,7 +59,7 @@ export default function ResetPage() {
 
         {/* ─── Success State ────────────────────────────── */}
         {success ? (
-          <div className="reset-page__success">
+          <div className="reset-page__success" role="status">
             <p>
               {isHebrew
                 ? 'שלחנו לך אימייל עם קישור לאיפוס הסיסמה. בדוק את תיבת הדואר שלך.'
@@ -82,20 +82,25 @@ export default function ResetPage() {
 
             {/* ─── Error Message ────────────────────────── */}
             {error && (
-              <p className="reset-page__error">{error}</p>
+              <p className="reset-page__error" role="alert">{error}</p>
             )}
 
             {/* ─── Form ─────────────────────────────────── */}
-            <div className="reset-page__form">
+            <form className="reset-page__form" onSubmit={handleSubmit}>
 
               {/* Email */}
               <div className="reset-page__field">
-                <label className="reset-page__label">
+                <label className="reset-page__label" htmlFor="reset-page-email">
                   {isHebrew ? 'אימייל' : 'Email'}
                 </label>
                 <input
+                  id="reset-page-email"
+                  name="email"
                   className="reset-page__input"
                   type="email"
+                  dir='ltr'
+                  spellCheck={false}
+                  autoCapitalize='off'
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
@@ -106,7 +111,7 @@ export default function ResetPage() {
               {/* Submit */}
               <button
                 className="reset-page__submit"
-                onClick={handleSubmit}
+                type="submit"
                 disabled={isLoading || !email}
               >
                 {isLoading
@@ -115,7 +120,7 @@ export default function ResetPage() {
                 }
               </button>
 
-            </div>
+            </form>
 
             {/* ─── Back to Login ────────────────────────── */}
             <Link href="/account/login" className="reset-page__back">

@@ -98,7 +98,8 @@ export default function AccountPage() {
   const orders = customer.orders?.edges || [];
 
   // ─── Update Email Handler ─────────────────────────────
-  const handleUpdateEmail = async () => {
+  const handleUpdateEmail = async (e) => {
+    e.preventDefault();
     setEmailError("");
     setEmailSuccess("");
 
@@ -137,7 +138,8 @@ export default function AccountPage() {
   };
 
   // ─── Update Password Handler ──────────────────────────
-  const handleUpdatePassword = async () => {
+  const handleUpdatePassword = async (e) => {
+    e.preventDefault();
     setPasswordError("");
     setPasswordSuccess("");
 
@@ -281,18 +283,23 @@ export default function AccountPage() {
 
             <div className="account-page__settings">
               {/* ─── Update Email ─────────────────────────────── */}
-              <div className="account-page__setting-block">
+              <form className="account-page__setting-block" onSubmit={handleUpdateEmail}>
                 <h3 className="account-page__setting-block-heading">
                   {isHebrew ? "עדכון אימייל" : "Update Email"}
                 </h3>
 
                 <div className="account-page__field">
-                  <label className="account-page__label">
+                  <label className="account-page__label" htmlFor="account-page-current-email">
                     {isHebrew ? "אימייל נוכחי" : "Current Email"}
                   </label>
                   <input
+                    id="account-page-current-email"
+                    name="currentEmail"
                     className="account-page__input"
                     type="email"
+                    dir="ltr"
+                    spellCheck={false}
+                    autoCapitalize="off"
                     value={currentEmail}
                     onChange={(e) => setCurrentEmail(e.target.value)}
                     autoComplete="email"
@@ -300,12 +307,17 @@ export default function AccountPage() {
                 </div>
 
                 <div className="account-page__field">
-                  <label className="account-page__label">
+                  <label className="account-page__label" htmlFor="account-page-new-email">
                     {isHebrew ? "אימייל חדש" : "New Email"}
                   </label>
                   <input
+                    id="account-page-new-email"
+                    name="newEmail"
                     className="account-page__input"
                     type="email"
+                    dir="ltr"
+                    spellCheck={false}
+                    autoCapitalize="off"
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
                     autoComplete="email"
@@ -313,10 +325,12 @@ export default function AccountPage() {
                 </div>
 
                 <div className="account-page__field">
-                  <label className="account-page__label">
+                  <label className="account-page__label" htmlFor="account-page-email-password">
                     {isHebrew ? "סיסמה נוכחית" : "Current Password"}
                   </label>
                   <input
+                    id="account-page-email-password"
+                    name="emailPassword"
                     className="account-page__input"
                     type="password"
                     value={emailPassword}
@@ -326,34 +340,36 @@ export default function AccountPage() {
                 </div>
 
                 {emailError && (
-                  <p className="account-page__error">{emailError}</p>
+                  <p className="account-page__error" role="alert">{emailError}</p>
                 )}
                 {emailSuccess && (
-                  <p className="account-page__success">{emailSuccess}</p>
+                  <p className="account-page__success" role="status">{emailSuccess}</p>
                 )}
 
                 <button
                   className="account-page__btn account-page__btn--primary"
-                  onClick={handleUpdateEmail}
+                  type="submit"
                   disabled={isLoading || !currentEmail || !newEmail || !emailPassword}
                 >
                   {isHebrew ? "עדכן אימייל" : "Update Email"}
                 </button>
-              </div>
+              </form>
 
               <div className="account-page__divider" />
 
               {/* ─── Update Password ──────────────────────────── */}
-              <div className="account-page__setting-block">
+              <form className="account-page__setting-block" onSubmit={handleUpdatePassword}>
                 <h3 className="account-page__setting-block-heading">
                   {isHebrew ? "עדכון סיסמה" : "Update Password"}
                 </h3>
 
                 <div className="account-page__field">
-                  <label className="account-page__label">
+                  <label className="account-page__label" htmlFor="account-page-current-password">
                     {isHebrew ? "סיסמה נוכחית" : "Current Password"}
                   </label>
                   <input
+                    id="account-page-current-password"
+                    name="currentPassword"
                     className="account-page__input"
                     type="password"
                     value={currentPassword}
@@ -363,10 +379,12 @@ export default function AccountPage() {
                 </div>
 
                 <div className="account-page__field">
-                  <label className="account-page__label">
+                  <label className="account-page__label" htmlFor="account-page-new-password">
                     {isHebrew ? "סיסמה חדשה" : "New Password"}
                   </label>
                   <input
+                    id="account-page-new-password"
+                    name="newPassword"
                     className="account-page__input"
                     type="password"
                     value={newPassword}
@@ -419,10 +437,12 @@ export default function AccountPage() {
                 </div>
 
                 <div className="account-page__field">
-                  <label className="account-page__label">
+                  <label className="account-page__label" htmlFor="account-page-confirm-new-password">
                     {isHebrew ? "אימות סיסמה חדשה" : "Confirm New Password"}
                   </label>
                   <input
+                    id="account-page-confirm-new-password"
+                    name="confirmNewPassword"
                     className="account-page__input"
                     type="password"
                     value={confirmNewPassword}
@@ -432,15 +452,15 @@ export default function AccountPage() {
                 </div>
 
                 {passwordError && (
-                  <p className="account-page__error">{passwordError}</p>
+                  <p className="account-page__error" role="alert">{passwordError}</p>
                 )}
                 {passwordSuccess && (
-                  <p className="account-page__success">{passwordSuccess}</p>
+                  <p className="account-page__success" role="status">{passwordSuccess}</p>
                 )}
 
                 <button
                   className="account-page__btn account-page__btn--primary"
-                  onClick={handleUpdatePassword}
+                  type="submit"
                   disabled={
                     isLoading ||
                     !currentPassword ||
@@ -450,7 +470,7 @@ export default function AccountPage() {
                 >
                   {isHebrew ? "עדכן סיסמה" : "Update Password"}
                 </button>
-              </div>
+              </form>
 
               <div className="account-page__divider" />
 
@@ -505,7 +525,7 @@ export default function AccountPage() {
                         : "Are you sure? This cannot be undone."}
                     </p>
                     {deleteError && (
-                      <p className="account-page__error">{deleteError}</p>
+                      <p className="account-page__error" role="alert">{deleteError}</p>
                     )}
                     <div className="account-page__confirm-buttons">
                       <button

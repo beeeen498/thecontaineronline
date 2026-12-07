@@ -105,19 +105,21 @@ export default function ConfirmResetPage() {
 
         {/* ─── Error Message ────────────────────────────── */}
         {error && (
-          <p className="confirm-reset-page__error">{error}</p>
+          <p className="confirm-reset-page__error" role="alert">{error}</p>
         )}
 
         {/* ─── Form ─────────────────────────────────────── */}
-        <div className="confirm-reset-page__form">
+        <form className="confirm-reset-page__form" onSubmit={handleSubmit}>
 
           {/* New Password */}
           <div className="confirm-reset-page__field">
-            <label className="confirm-reset-page__label">
+            <label className="confirm-reset-page__label" htmlFor="confirm-reset-page-password">
               {isHebrew ? 'סיסמה חדשה' : 'New Password'}
             </label>
             <div className="confirm-reset-page__input-wrapper">
               <input
+                id="confirm-reset-page-password"
+                name="password"
                 className="confirm-reset-page__input"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
@@ -140,7 +142,7 @@ export default function ConfirmResetPage() {
                 type="button"
                 className="confirm-reset-page__password-toggle"
                 onClick={() => setShowPassword(prev => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? (isHebrew ? 'הסתר סיסמה' : 'Hide password') : (isHebrew ? 'הצג סיסמה' : 'Show password')}
               >
                 {showPassword ? <FaEye size={16} /> : <FaEyeSlash size={16} />}
               </button>
@@ -171,10 +173,12 @@ export default function ConfirmResetPage() {
 
           {/* Confirm Password */}
           <div className="confirm-reset-page__field">
-            <label className="confirm-reset-page__label">
+            <label className="confirm-reset-page__label" htmlFor="confirm-reset-page-confirm-password">
               {isHebrew ? 'אימות סיסמה' : 'Confirm Password'}
             </label>
             <input
+              id="confirm-reset-page-confirm-password"
+              name="confirmPassword"
               className="confirm-reset-page__input"
               type={showPassword ? 'text' : 'password'}
               value={confirmPassword}
@@ -187,7 +191,7 @@ export default function ConfirmResetPage() {
           {/* Submit */}
           <button
             className="confirm-reset-page__submit"
-            onClick={handleSubmit}
+            type="submit"
             disabled={isLoading}
           >
             {isLoading
@@ -196,7 +200,7 @@ export default function ConfirmResetPage() {
             }
           </button>
 
-        </div>
+        </form>
 
       </div>
     </div>

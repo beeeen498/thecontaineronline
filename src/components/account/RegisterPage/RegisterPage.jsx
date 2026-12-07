@@ -79,16 +79,18 @@ export default function RegisterPage() {
         </h1>
 
         {/* ─── Error Message ────────────────────────────── */}
-        {error && <p className="register-page__error">{displayError}</p>}
+        {error && <p className="register-page__error" role="alert">{displayError}</p>}
 
         {/* ─── Form ─────────────────────────────────────── */}
-        <div className="register-page__form">
+        <form className="register-page__form" onSubmit={handleSubmit}>
           {/* First Name */}
           <div className="register-page__field">
-            <label className="register-page__label">
+            <label className="register-page__label" htmlFor="register-page-first-name">
               {isHebrew ? "שם פרטי" : "First Name"}
             </label>
             <input
+              id="register-page-first-name"
+              name="firstName"
               className="register-page__input"
               type="text"
               value={firstName}
@@ -100,10 +102,12 @@ export default function RegisterPage() {
 
           {/* Last Name */}
           <div className="register-page__field">
-            <label className="register-page__label">
+            <label className="register-page__label" htmlFor="register-page-last-name">
               {isHebrew ? "שם משפחה" : "Last Name"}
             </label>
             <input
+              id="register-page-last-name"
+              name="lastName"
               className="register-page__input"
               type="text"
               value={lastName}
@@ -115,12 +119,17 @@ export default function RegisterPage() {
 
           {/* Email */}
           <div className="register-page__field">
-            <label className="register-page__label">
+            <label className="register-page__label" htmlFor="register-page-email">
               {isHebrew ? "אימייל" : "Email"}
             </label>
             <input
+              id="register-page-email"
+              name="email"
               className="register-page__input"
               type="email"
+              dir="ltr"
+              spellCheck={false}
+              autoCapitalize="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
@@ -130,11 +139,13 @@ export default function RegisterPage() {
 
           {/* Password */}
           <div className="register-page__field">
-            <label className="register-page__label">
+            <label className="register-page__label" htmlFor="register-page-password">
               {isHebrew ? "סיסמה" : "Password"}
             </label>
             <div className="register-page__input-wrapper">
               <input
+                id="register-page-password"
+                name="password"
                 className="register-page__input"
                 type={showPassword ? "text" : "password"}
                 value={password}
@@ -157,7 +168,7 @@ export default function RegisterPage() {
                 type="button"
                 className="register-page__password-toggle"
                 onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? (isHebrew ? "הסתר סיסמה" : "Hide password") : (isHebrew ? "הצג סיסמה" : "Show password")}
               >
                 {showPassword ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
               </button>
@@ -201,7 +212,7 @@ export default function RegisterPage() {
           {/* Submit */}
           <button
             className="register-page__submit"
-            onClick={handleSubmit}
+            type="submit"
             disabled={
               isLoading ||
               !passwordChecks.length ||
@@ -218,7 +229,7 @@ export default function RegisterPage() {
                 ? "הרשמה"
                 : "Register"}
           </button>
-        </div>
+        </form>
 
         {/* ─── Login Link ───────────────────────────────── */}
         <p className="register-page__login">

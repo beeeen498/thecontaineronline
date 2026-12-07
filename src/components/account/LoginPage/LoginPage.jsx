@@ -70,26 +70,31 @@ export default function LoginPage() {
           {isHebrew ? "התחברות" : "Login"}
         </h1>
         {/* ─── Error Message ────────────────────────────── */}
-        {error && <p className="login-page__error">{displayError}</p>}
+        {error && <p className="login-page__error" role="alert">{displayError}</p>}
 
         {/* ─── Success Message ────────────────────────────────────────── */}
         {resetSuccess && (
-          <p className="login-page__success">
+          <p className="login-page__success" role="status">
             {isHebrew
               ? "הסיסמה אופסה בהצלחה. התחבר עם הסיסמה החדשה שלך."
               : "Password reset successfully. Login with your new password."}
           </p>
         )}
         {/* ─── Form ─────────────────────────────────────── */}
-        <div className="login-page__form">
+        <form className="login-page__form" onSubmit={handleSubmit}>
           {/* Email */}
           <div className="login-page__field">
-            <label className="login-page__label">
+            <label className="login-page__label" htmlFor="login-page-email">
               {isHebrew ? "אימייל" : "Email"}
             </label>
             <input
+              id="login-page-email"
+              name="email"
               className="login-page__input"
               type="email"
+              dir="ltr"
+              spellCheck={false}
+              autoCapitalize="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
@@ -99,11 +104,13 @@ export default function LoginPage() {
 
           {/* Password */}
           <div className="login-page__field">
-            <label className="login-page__label">
+            <label className="login-page__label" htmlFor="login-page-password">
               {isHebrew ? "סיסמה" : "Password"}
             </label>
             <div className="login-page__input-wrapper">
               <input
+                id="login-page-password"
+                name="password"
                 className="login-page__input"
                 type={showPassword ? "text" : "password"}
                 value={password}
@@ -115,7 +122,7 @@ export default function LoginPage() {
                 type="button"
                 className="login-page__password-toggle"
                 onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? (isHebrew ? "הסתר סיסמה" : "Hide password") : (isHebrew ? "הצג סיסמה" : "Show password")}
               >
                 {showPassword ? <FaEye size={16} /> : <FaEyeSlash size={16} />}
               </button>
@@ -130,7 +137,7 @@ export default function LoginPage() {
           {/* Submit */}
           <button
             className="login-page__submit"
-            onClick={handleSubmit}
+            type="submit"
             disabled={isLoading}
           >
             {isLoading
@@ -141,7 +148,7 @@ export default function LoginPage() {
                 ? "התחברות"
                 : "Login"}
           </button>
-        </div>
+        </form>
         {/* ─── Register Link ────────────────────────────── */}
         <p className="login-page__register">
           {isHebrew ? "אין לך חשבון?" : "Don't have an account?"}{" "}

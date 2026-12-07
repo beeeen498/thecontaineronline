@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: account forms work like real forms (#23)
+- **What:** Login, Register, Reset, New password and the Account settings blocks are real `<form>`s: Enter submits and password managers recognise them. Labels are linked to inputs (`htmlFor`/`id`, `name`); email fields type left-to-right with no spellcheck; inputs are 16px so iPhone no longer zooms in; errors are announced (`role="alert"`); "Show password" has a Hebrew label.
+- **Files:** `src/components/account/*/*.jsx` + `.scss`, `e2e/account-forms.spec.js`.
+- **Why:** shoppers pressing Enter got nothing; iPhone zoomed into every field.
+
 ## 2026-12-07: one price format everywhere (#22)
 - **What:** every price uses one formatter (`formatPrice` in `src/lib/price.js`): currency sign + thousands separator ("₪1,200", "$350"). "You May Also Like" now shows ₪/$ and the "In Cart" label; the product page shows "₪1,200" (was "₪1200"); order history shows the amount and currency actually paid (from `hyp_amount`/`hyp_currency`) and a translated status (e.g. "שולם" instead of "PAID").
 - **Files:** `src/lib/price.js` (+ tests), store pages, `FeaturedItemsClient.jsx`, `ItemPage.jsx`, `YouMayAlsoLike.jsx`, `CartDrawer.jsx`, `CheckoutPage.jsx`, `AccountPage.jsx`, `shopifyQueries.js` (orders query asks for custom attributes), `translations/index.js`, `e2e/prices.spec.js`.
