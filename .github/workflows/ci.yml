@@ -2,11 +2,13 @@
 # Runs on every push and pull request: install, security audit,
 # lint, unit tests, build, end-to-end tests. A red ❌ on GitHub means something here failed.
 #
-# The build fetches products from Shopify (for the sitemap), so the
-# repository needs two secrets (GitHub → Settings → Secrets and
-# variables → Actions → New repository secret):
+# The build doesn't need Shopify. The end-to-end tests do (they show
+# real products), using two repository secrets (GitHub → Settings →
+# Secrets and variables → Actions):
 #   NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN
 #   NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN
+# Dependabot's pull requests can't read those secrets, so for them the
+# end-to-end tests are skipped (run them locally before merging).
 name: CI
 
 on:
@@ -16,6 +18,8 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      HAS_SHOPIFY: ${{ secrets.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -45,10 +49,16 @@ jobs:
           NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN: ${{ secrets.NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN }}
 
       - name: Install Playwright's browser
+        if: env.HAS_SHOPIFY == 'true'
         run: pnpm exec playwright install --with-deps chromium
 
       - name: End-to-end tests
+        if: env.HAS_SHOPIFY == 'true'
         run: pnpm test:e2e
         env:
           NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: ${{ secrets.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN }}
           NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN: ${{ secrets.NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN }}
+
+      - name: Note when end-to-end tests are skipped
+        if: env.HAS_SHOPIFY != 'true'
+        run: echo "::notice::End-to-end tests skipped (no Shopify secrets, e.g. a Dependabot pull request). Run pnpm test:e2e locally before merging."
