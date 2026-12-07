@@ -54,6 +54,7 @@ Put these in `.env.local` (never commit it; `.env.example` lists the names), and
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | _Optional._ Cloudflare Turnstile "are you human" check on the contact form (Cloudflare → Turnstile). Without them the form still works (hidden trap field + rate limit) |
 | `SHOPIFY_WEBHOOK_TOKEN` | Long random secret for `/api/shopify-webhook` (instant product updates). Set up the Shopify side once with `node --env-file=.env.local scripts/shopify-webhooks.mjs --create` |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | _Tests only._ Lets the end-to-end tests open private Vercel preview links (Vercel → Settings → Deployment Protection → Protection Bypass for Automation) |
+| `CRON_SECRET` | Long random value (32+ characters) that locks the daily clean-up of abandoned checkouts (`/api/cron/cleanup-drafts`). Vercel sends it automatically; set it in Vercel for **Production** |
 | `SITE_URL` | _Optional._ Where Hyp sends customers back after paying (defaults to the live site; set `http://localhost:3000` to test checkout locally) |
 
 ## How checkout works
@@ -61,7 +62,7 @@ Put these in `.env.local` (never commit it; `.env.example` lists the names), and
 1. The cart is a Shopify cart; its ID is kept in the browser.
 2. **Checkout:** the cart's Checkout button opens `/checkout`, where the customer enters shipping details (free shipping, Israel + worldwide, guests allowed). The browser sends the cart ID and those details. The server validates them, prices the cart (₪ for Hebrew, $ for English), creates a Shopify **draft order** with the address (tag `hyp-pending`), and redirects to Hyp's payment page with the customer's details pre-filled. See `src/app/actions/createHypPayment.js`.
 3. **After payment:** Hyp redirects to `/checkout/success`. The server verifies the payment with Hyp and checks the amount against the draft order. It then completes the draft order, so Shopify creates the real order (tag `hyp-paid`) and lowers stock. See `src/app/actions/handlePaymentSuccess.js`.
-4. Abandoned checkouts leave open draft orders in Shopify Admin → Orders → Drafts. Those can be deleted.
+4. Abandoned checkouts leave open draft orders in Shopify Admin → Orders → Drafts. Once a day (03:00–04:00 UTC, `vercel.json` → `crons`) Vercel calls `/api/cron/cleanup-drafts`, which deletes the ones that are still open, tagged `hyp-pending`, and more than 7 days old (`src/lib/draftCleanup.js`). Drafts made by hand in Shopify have no such tag and are never touched. Vercel → Project → Settings → Cron Jobs shows each run.
 
 ## Other notes
 
