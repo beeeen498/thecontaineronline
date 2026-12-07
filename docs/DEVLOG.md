@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: the site builds without Shopify keys (#10)
+- **What:** the Shopify client is created on first use (a request without keys fails with "Shopify is not set up: missing …"), and `sitemap.xml` is made on request instead of during the build (new products appear right away; the product list is still cached 60 s). CI skips the end-to-end tests when the Shopify secrets aren't available (Dependabot) and says so.
+- **Files:** `src/lib/shopify.js` + test, `src/app/sitemap.js`, `.github/workflows/ci.yml`, `e2e/sitemap.spec.js`, `README.md`.
+- **Why:** Dependabot's pull requests failed CI at the build (`Failed to collect page data for /sitemap.xml`), because they can't read repository secrets.
+
 ## 2026-12-07: keyboard access part A: links, focus, skip link (#26)
 - **What:** product and article cards are real links (keyboard, Cmd/middle-click opens a new tab, prefetch). A visible focus ring for keyboard users site-wide. "Skip to content" is the first Tab stop. The current page is marked (`aria-current`) in the menu, breadcrumb and pagination; pagination buttons have names. Checkout and Account no longer have a second `<main>` inside the layout's.
 - **Files:** `Card.jsx/.scss`, `Article.jsx/.scss`, `src/app/layout.js`, `globals.scss`, `Nav.jsx`, `Breadcrumb.jsx`, `Pagination.jsx`, `CheckoutPage.jsx`, `AccountPage.jsx`, `e2e/keyboard.spec.js`.
