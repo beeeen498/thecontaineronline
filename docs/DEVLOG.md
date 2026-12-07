@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-07: dependency updates (#10)
+- **What:** Next.js 16.4.6 → 16.5.0 (+ eslint-config-next), resend → 6.42.0, @shopify/storefront-api-client 1 → 2 (types-only major change; this project is JavaScript), GitHub Actions checkout v7, setup-node v7, pnpm/action-setup v6 (supports pnpm 11). Replaces Dependabot PRs #1–#4 and #29, which didn't rebase.
+- **Files:** `package.json`, `pnpm-lock.yaml`, `.github/workflows/ci.yml`.
+- **Why:** stay current; `pnpm audit` clean, lint, 28 unit and 94 e2e tests pass.
+
 ## 2026-12-07: daily clean-up of abandoned checkouts (#11)
 - **What:** once a day Vercel calls `/api/cron/cleanup-drafts`, which deletes Shopify draft orders that are open, tagged `hyp-pending` (made by the site's checkout), not `hyp-paid`, and more than 7 days old. Locked with `CRON_SECRET`; without it the route refuses (503). Tested against the real store with one throwaway draft (created, found, deleted).
 - **Files:** `src/lib/draftCleanup.js` + test, `src/lib/shopifyAdmin.js` (`listOldPendingDrafts`, `deleteDraftOrder`), `src/app/api/cron/cleanup-drafts/route.js`, `vercel.json`, `e2e/cleanup-route.spec.js`, `README.md`, `.env.example`.
