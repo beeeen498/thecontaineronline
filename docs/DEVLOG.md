@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: shared store logic for Art and Fashion (#28)
+- **What:** the two store pages repeated the address handling, category list, card data and paging. Now in `src/lib/storeFilters.js` (+ tests) and `src/hooks/useStoreParams.js`; each page keeps only its own filters (Art: number of items; Fashion: brand, colors). Fixed on the way: a brand named "1" was dropped from the address; a junk `?page=` now means page 1. New browser test for the category filter. Removed the empty `FashionStorePage.scss`.
+- **Files:** `src/lib/storeFilters.js`, `src/hooks/useStoreParams.js`, `ArtStorePage.jsx`, `FashionStorePage.jsx`, `e2e/store-filters.spec.js`.
+- **Why:** code cleanup, step 5.
+
 ## 2026-12-08: shared password rules (#28)
 - **What:** the sign-up, password-reset and account pages each had their own copy of the password rules, the ✓/✗ list and its styles. Now: `src/lib/passwordRules.js` (+ test), one `PasswordRequirements` component, and the rule texts in the translations file. Browser test for the list in both languages.
 - **Files:** `src/lib/passwordRules.js`, `src/components/account/PasswordRequirements/`, `RegisterPage`, `ConfirmResetPage`, `AccountPage` (jsx + scss), `src/translations/index.js`, `e2e/account-forms.spec.js`.
