@@ -109,7 +109,7 @@ export async function createHypPayment({ cartId, language, details: rawDetails, 
         return { success: false, error: "missing_price" };
       }
       amount = toMoney(amount + price * line.quantity);
-      summary.push(`${line.quantity} × ${pricing[line.variantId].title}`);
+      summary.push(`${line.quantity} × ${pricing[line.variantId].names[isHebrew ? "Hebrew" : "English"]}`);
     }
 
     // ─── Record pending order in Shopify ───────────────────
