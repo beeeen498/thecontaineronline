@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: product page's Google data is escaped
+- **What:** the product page's JSON-LD (structured data for Google) escapes `<`, so a product description can't end the script tag. The Designers page was left as is: its HTML (`<br />`, `<strong>`) is written in `src/data/designersInfo.js`, not taken from Shopify or visitors.
+- **Files:** `src/lib/jsonLd.js` (+ test), `src/app/item/[handle]/page.js`.
+- **Why:** 2026-12-07 security review, "raw HTML on two pages".
+
 ## 2026-12-08: stock check before payment (#17)
 - **What:** when "Pay" is clicked, the server checks live Shopify stock for every cart item; if one has sold, the shopper sees "an item in your cart has just sold out" (Hebrew + English) and no draft or payment is started.
 - **Files:** `src/lib/shopifyQueries.js`, `src/app/actions/createHypPayment.js` (+ test), `src/components/checkout/CheckoutPage/CheckoutPage.jsx`.

@@ -2,6 +2,7 @@ import { getProductByHandle, getAllProducts } from '@/lib/catalog';
 import ItemPage from '@/components/item/ItemPage/ItemPage';
 import { notFound } from 'next/navigation';
 import Script from 'next/script';
+import { toJsonLd } from '@/lib/jsonLd';
 
 // ─── Dynamic Metadata ─────────────────────────────────────────
 export async function generateMetadata({ params }) {
@@ -38,7 +39,7 @@ export default async function ItemRoute({ params }) {
     p.handle !== product.handle
   );
 
-  // ─── JSON-LD ────────────────────────────────────────────
+  // ─── JSON-LD (escaped: src/lib/jsonLd.js) ────────────────
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -69,7 +70,7 @@ export default async function ItemRoute({ params }) {
       <Script
         id="product-jsonld"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
       <ItemPage product={product} relatedProducts={relatedProducts} />
     </>
