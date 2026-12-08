@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: jsdelivr only for the widget's font (#27)
+- **What:** the security header no longer allows scripts or styles from `cdn.jsdelivr.net`; fonts only from `cdn.jsdelivr.net/npm/@fontsource/` (the Negishot widget's dyslexia font, the only jsdelivr address in its code).
+- **Files:** `next.config.mjs`, `e2e/csp.spec.js`.
+- **Why:** 2026-11-30 review: anyone can publish scripts on jsdelivr.
+
 ## 2026-12-08: product address check (#27)
 - **What:** `/item/<...>` addresses that can't be a Shopify handle (letters in any language, digits, dashes) get "not found" without a Shopify request or a cache entry. Corrected a wrong comment: missing products return status 200 with `noindex`, because the product page's `loading.js` starts the response first (Next.js docs, loading.js → Status codes).
 - **Files:** `src/lib/productHandle.js` (+ test), `src/lib/catalog.js`, `src/app/item/[handle]/page.js`, `e2e/item-handle.spec.js`.
