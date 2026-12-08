@@ -60,6 +60,7 @@ export default function RegisterPage() {
   // ─── Error translations ───────────────────
   const ERROR_TRANSLATIONS = {
     "Unidentified customer": "משתמש לא מזוהה",
+    "Too many tries. Please wait a few minutes and try again.": "יותר מדי ניסיונות. נא להמתין כמה דקות ולנסות שוב.",
     "Invalid credentials": "פרטי התחברות שגויים",
     "Customer is disabled": "החשבון מושבת",
     "Email has already been taken": "כתובת האימייל כבר בשימוש",

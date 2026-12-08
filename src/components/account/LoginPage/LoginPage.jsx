@@ -51,6 +51,7 @@ export default function LoginPage() {
   // ─── Error translations ───────────────────
   const ERROR_TRANSLATIONS = {
     "Unidentified customer": "האימייל או הסיסמה שגויים",
+    "Too many tries. Please wait a few minutes and try again.": "יותר מדי ניסיונות. נא להמתין כמה דקות ולנסות שוב.",
     "Invalid credentials": "האימייל או הסיסמה שגויים",
     "Customer is disabled": "החשבון מושבת",
   };
