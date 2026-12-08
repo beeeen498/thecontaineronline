@@ -170,6 +170,14 @@ export const translations = {
       message: "The page you are looking for does not exist.",
       cta: "Back to Home",
     },
+
+    // ─── New-password rules (src/lib/passwordRules.js) ────
+    passwordRules: {
+      length: "At least 5 characters",
+      uppercase: "At least one uppercase letter",
+      lowercase: "At least one lowercase letter",
+      number: "At least one number",
+    },
   },
 
   // ─── Hebrew ─────────────────────────────────────────────────
@@ -335,6 +343,14 @@ export const translations = {
       heading: "404",
       message: "הדף שאתם מחפשים לא קיים.",
       cta: "חזרה לדף הבית",
+    },
+
+    // ─── New-password rules (src/lib/passwordRules.js) ────
+    passwordRules: {
+      length: "לפחות 5 תווים",
+      uppercase: "לפחות אות גדולה אחת",
+      lowercase: "לפחות אות קטנה אחת",
+      number: "לפחות ספרה אחת",
     },
   },
 };
