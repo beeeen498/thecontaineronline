@@ -30,6 +30,11 @@ export const translations = {
       copyright: "The Container. All rights reserved.",
     },
 
+    // ─── Home page main heading (hidden, for Google and screen readers)
+    home: {
+      heading: "The Container: handmade ceramic art and luxury fashion",
+    },
+
     // ─── About Section ────────────────────────────────────
     about: {
       heading: "About Us",
@@ -161,6 +166,10 @@ export const translations = {
     },
 
     // ─── About Section ────────────────────────────────────
+    home: {
+      heading: "הקונטיינר: אמנות קרמיקה בעבודת יד ואופנת יוקרה",
+    },
+
     about: {
       heading: "קצת עלינו",
       text: "ברוכים הבאים ל׳הקונטיינר׳ המקום שבו אמנות ואופנה נפגשות.\n׳הקונטיינר׳ הוא סטודיו ייחודי לאמנות קרמיקה ופריטי מותגי יוקרה יד שניה. כאן תמצאו פריטים ייחודיים ואיכותיים שמספרים סיפור של יופי וסטייל.\n\nאני דניאל קדם, אמנית וחובבת אופנה.\nכל יצירות האמנות שלי נוצרות בעבודת יד. כל פריט הוא תוצאה של תשוקה לאמנות, תשומת לב לפרטים ואהבה לאסתטיקה.",

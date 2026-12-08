@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: home page main heading (#56)
+- **What:** the home page has one `h1`, hidden on screen, in the visitor's language (text in the translations file). Shared `.visually-hidden` style in `globals.scss`.
+- **Files:** `src/components/home/Hero/Hero.jsx`, `src/translations/index.js`, `src/styles/globals.scss`, `e2e/home-heading.spec.js`.
+- **Why:** SEO check: once a language was chosen, the home page had no main heading for Google or screen readers.
+
 ## 2026-12-08: product page's Google data is escaped
 - **What:** the product page's JSON-LD (structured data for Google) escapes `<`, so a product description can't end the script tag. The Designers page was left as is: its HTML (`<br />`, `<strong>`) is written in `src/data/designersInfo.js`, not taken from Shopify or visitors.
 - **Files:** `src/lib/jsonLd.js` (+ test), `src/app/item/[handle]/page.js`.

@@ -5,6 +5,7 @@ import { AiFillInstagram, AiFillFacebook } from 'react-icons/ai';
 import { INSTAGRAM_URL, FACEBOOK_URL } from '@/lib/socialLinks';
 import { IoLogoWhatsapp } from 'react-icons/io';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useTranslations } from '@/hooks/useTranslations';
 import { prefersReducedMotion } from '@/lib/motion';
 import './Hero.scss';
 
@@ -17,6 +18,7 @@ const WHATSAPP_NUMBER = '+972553000357';
 
 export default function Hero() {
   const { language } = useLanguage();
+  const t = useTranslations();
   const isHebrew = language === 'Hebrew';
 
   // ─── Reduced motion: keep the video still ────────────
@@ -32,6 +34,8 @@ export default function Hero() {
 
   return (
     <section className="hero">
+      {/* Main heading: hidden on screen, read by Google and screen readers */}
+      <h1 className="visually-hidden">{t.home.heading}</h1>
       <div className="hero__content">
 
         {/* ─── Socials Bar ──────────────────────────────── */}
