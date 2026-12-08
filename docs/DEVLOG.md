@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: product page split up (#28)
+- **What:** `ItemPage.jsx` 610 → ~255 lines. Variant logic (option groups, stock per option, color pictures) moved to `src/lib/variants.js` (+ tests); new `ItemGallery` (pictures + pop-up, restarts per color via `key`), `ItemDetails`, `ItemAccordion`, `ShareButtons`. The two copies of the next/previous picture code are now one. Styles unchanged (still `ItemPage.scss`).
+- **Files:** `src/lib/variants.js`, `src/components/item/{ItemPage,ItemGallery,ItemDetails,ItemAccordion,ShareButtons}/`.
+- **Why:** code cleanup, step 7 (part 1): a long file is hard to change safely.
+
 ## 2026-12-08: one list of product fields (#28)
 - **What:** the store list, product page and cart requests each repeated the same product fields; now one `productFields(images)` block (the cart asks for 1 picture, the others 10).
 - **Files:** `src/lib/shopifyQueries.js`.
