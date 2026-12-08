@@ -454,13 +454,13 @@ export default function ItemPage({ product, relatedProducts }) {
                 )}
 
                 {/* size */}
-                {(isEnglish ? product.englishSize : product.hebrewSize) && (
+                {product.size && (
                   <div className="item-page__detail">
                     <span className="item-page__detail-label">
                       {isHebrew ? "מידה" : "Size"}
                     </span>
                     <span className="item-page__detail-value">
-                      {isEnglish ? product.englishSize : product.hebrewSize}
+                      {product.size}
                     </span>
                   </div>
                 )}

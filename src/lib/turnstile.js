@@ -12,10 +12,6 @@ const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 // previews and in CI, never on the live site: they let any bot through.
 const TEST_KEY_RE = /^[123]x0{20}/;
 
-export function isTurnstileEnabled() {
-  return Boolean(process.env.TURNSTILE_SECRET_KEY);
-}
-
 // Returns true when the token is genuine (or Turnstile isn't set up).
 export async function verifyTurnstile(token, ip) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
