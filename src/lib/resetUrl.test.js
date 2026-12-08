@@ -17,4 +17,9 @@ describe("isShopResetUrl", () => {
     expect(isShopResetUrl("not a url", store)).toBe(false);
     expect(isShopResetUrl(null, store)).toBe(false);
   });
+
+  it("accepts the store's permanent address used in Shopify's reset emails", () => {
+    // The site knows the store as the-container-8482, Shopify's emails use ahuqq5-af (same store)
+    expect(isShopResetUrl("https://ahuqq5-af.myshopify.com/account/reset/123/abc", "the-container-8482.myshopify.com")).toBe(true);
+  });
 });

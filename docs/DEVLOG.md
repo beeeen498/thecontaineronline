@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: password reset links work again (#79)
+- **What:** the reset-link check also allows `ahuqq5-af.myshopify.com`, the store's permanent address that Shopify's reset emails use.
+- **Files:** `src/lib/resetUrl.js` (+ test), `docs/DEBUG.md`.
+- **Why:** since #66 every real reset link showed "Invalid Link" on the live site.
+
 ## 2026-12-08: product page split up (#28)
 - **What:** `ItemPage.jsx` 610 → ~255 lines. Variant logic (option groups, stock per option, color pictures) moved to `src/lib/variants.js` (+ tests); new `ItemGallery` (pictures + pop-up, restarts per color via `key`), `ItemDetails`, `ItemAccordion`, `ShareButtons`. The two copies of the next/previous picture code are now one. Styles unchanged (still `ItemPage.scss`).
 - **Files:** `src/lib/variants.js`, `src/components/item/{ItemPage,ItemGallery,ItemDetails,ItemAccordion,ShareButtons}/`.
