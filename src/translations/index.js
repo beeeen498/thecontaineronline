@@ -6,6 +6,39 @@
 export const translations = {
   // ─── English ────────────────────────────────────────────────
   english: {
+    // ─── SEO meta tags (Google results, WhatsApp/Facebook previews) ─
+    seo: {
+      siteName: "The Container",
+      locale: "en_US",
+      availableAt: "available at The Container",
+      home: {
+        title: "The Container | Art & Fashion",
+        description: "The Container — a unique studio for handmade ceramic art and authentic luxury fashion. Based in Israel.",
+      },
+      art: {
+        title: "Art",
+        description: "Handmade ceramic art — vases, cups, bowls, plates, ashtrays and more. Each piece crafted with passion and attention to detail.",
+      },
+      fashion: {
+        title: "Fashion",
+        description: "Authentic luxury fashion — bags, shoes, belts, wallets, shirts and more. New and second-hand items from leading designers.",
+      },
+      info: {
+        title: "Info",
+        description: "Learn about the designers and brands that are being sold at The Container. Articles about art and fashion.",
+      },
+      terms: {
+        title: "Terms of Service",
+        description: "Terms of Service and Cancellation Policy for The Container.",
+      },
+      privacy: {
+        title: "Privacy Policy",
+        description: "Privacy Policy for The Container — how we collect, use and protect your data.",
+      },
+      notFound: { title: "404 — Page Not Found" },
+      articleNotFound: { title: "Article Not Found" },
+    },
+
     // ─── Banner (top of every page) ───────────────────────
     banner: {
       freeShipping: "Free shipping",
@@ -141,6 +174,39 @@ export const translations = {
 
   // ─── Hebrew ─────────────────────────────────────────────────
   hebrew: {
+    // ─── SEO meta tags (Google results, WhatsApp/Facebook previews) ─
+    seo: {
+      siteName: "הקונטיינר",
+      locale: "he_IL",
+      availableAt: "זמין בקונטיינר",
+      home: {
+        title: "הקונטיינר | אמנות ואופנה",
+        description: "הקונטיינר — סטודיו ייחודי לאמנות קרמיקה בעבודת יד ולאופנת יוקרה אותנטית. מישראל.",
+      },
+      art: {
+        title: "אמנות",
+        description: "אמנות קרמיקה בעבודת יד — אגרטלים, כוסות, קערות, צלחות, מאפרות ועוד. כל פריט נוצר בתשוקה ובתשומת לב לפרטים.",
+      },
+      fashion: {
+        title: "אופנה",
+        description: "אופנת יוקרה אותנטית — תיקים, נעליים, חגורות, ארנקים, חולצות ועוד. פריטים חדשים ויד שנייה ממעצבים מובילים.",
+      },
+      info: {
+        title: "מידע",
+        description: "הכירו את המעצבים והמותגים שנמכרים בקונטיינר. כתבות על אמנות ואופנה.",
+      },
+      terms: {
+        title: "תנאי שימוש",
+        description: "תנאי השימוש ומדיניות הביטולים של הקונטיינר.",
+      },
+      privacy: {
+        title: "מדיניות פרטיות",
+        description: "מדיניות הפרטיות של הקונטיינר — איך אנחנו אוספים, משתמשים ומגנים על המידע שלך.",
+      },
+      notFound: { title: "404 — הדף לא נמצא" },
+      articleNotFound: { title: "הכתבה לא נמצאה" },
+    },
+
     // ─── Banner (top of every page) ───────────────────────
     banner: {
       freeShipping: "FREE SHIPPING",

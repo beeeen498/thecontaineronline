@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: Hebrew is the main language (#60)
+- **What:** without a language cookie (new visitors, Google) the site is in Hebrew, right-to-left, with the picker on top. SEO meta tags follow the language (texts in translations → `seo`); product pages use the Hebrew name/description and ₪ in Google's product data. ADR 0003.
+- **Files:** `src/lib/language.js`, `src/contexts/LanguageContext.js`, `src/components/selectLanguage/LanguageGate.jsx`, `src/lib/seo.js` (+ test), `src/translations/index.js`, `src/app/layout.js`, page files (art, fashion, info, article, item, terms, privacy, not-found), `e2e/hebrew-default.spec.js`.
+- **Why:** almost all buyers are in Israel; Google only saw English.
+
 ## 2026-12-08: share picture for the site (#58)
 - **What:** links to the site shared on WhatsApp / Facebook show the logo (wide 1200×630 copy of `icon.jpg`, background matched). Product pages keep their product photo. Product descriptions: the code already uses them; only 3 of 97 products have none in Shopify (Amir Cup Set, Mor Vase, Fear of God).
 - **Files:** `src/app/opengraph-image.jpg`, `src/app/opengraph-image.alt.txt`, `e2e/share-image.spec.js`.

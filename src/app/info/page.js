@@ -1,16 +1,10 @@
 import InfoPage from "@/components/info/InfoPage/InfoPage";
+import { staticPageMetadata } from "@/lib/seo";
 
 // ─── Metadata ─────────────────────────────────────────────────
-export const metadata = {
-  title: 'Info',
-  alternates: { canonical: '/info' },
-  description: 'Learn about the designers and brands that are being sold at The Container. Articles about art and fashion.',
-  openGraph: {
-    title: 'Info | The Container',
-    description: 'Designers, brands, and articles about art and fashion.',
-    url: 'https://thecontaineronline.com/info',
-  },
-};
+export function generateMetadata() {
+  return staticPageMetadata("info", "/info");
+}
 
 // ─── Info Route ───────────────────────────────────────────────
 export default function InfoRoute() {
