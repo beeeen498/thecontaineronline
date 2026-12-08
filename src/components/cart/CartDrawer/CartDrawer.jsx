@@ -11,6 +11,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import "./CartDrawer.scss";
 import { formatPrice, currencyFor } from "@/lib/price";
+import { cartItems, cartTotal } from "@/lib/cartItems";
 
 // ─── CartDrawer ───────────────────────────────────────────────
 // Slide-in panel showing cart contents
@@ -29,7 +30,6 @@ export default function CartDrawer() {
   } = useCart();
   const { language } = useLanguage();
   const isHebrew = language === "Hebrew";
-  const isEnglish = !isHebrew;
   const router = useRouter();
 
   // ─── Open/close: Escape, focus in and back ────────────
@@ -55,20 +55,13 @@ export default function CartDrawer() {
   // ─── Track which lines hit their stock limit ──────────
   const [maxedOutLines, setMaxedOutLines] = useState({});
 
-  const lines = cart?.lines?.edges || [];
-
-  // ─── Calculate total from our own product data ────────
-  const total = lines.reduce((sum, { node: line }) => {
-    const matched = products.find((p) =>
-      p.variants?.some((v) => v.id === line.merchandise.id),
-    );
-    const price = isEnglish ? matched?.globalPrice : matched?.israelPrice;
-    return sum + (price || 0) * line.quantity;
-  }, 0);
+  // ─── Items and total from our own product data ────────
+  const items = cartItems(cart, products, language);
+  const total = cartTotal(items);
 
   // ─── Checkout: go to the shipping details page ────────
   const handleCheckout = () => {
-    if (!cart?.lines?.edges?.length) return;
+    if (!items.length) return;
     closeDrawer();
     router.push("/checkout");
   };
@@ -125,7 +118,7 @@ export default function CartDrawer() {
         </div>
 
         {/* ─── Empty State ──────────────────────────────── */}
-        {lines.length === 0 ? (
+        {items.length === 0 ? (
           <div className="cart-drawer__empty">
             <p>{isHebrew ? "העגלה שלך ריקה" : "Your cart is empty"}</p>
           </div>
@@ -133,34 +126,14 @@ export default function CartDrawer() {
           <>
             {/* ─── Items ──────────────────────────────────── */}
             <div className="cart-drawer__items">
-              {lines.map(({ node: line }) => {
-                // ─── Match cart line to our product data ──
-                const matched = products.find((p) =>
-                  p.variants?.some((v) => v.id === line.merchandise.id),
-                );
-
-                const title = isEnglish
-                  ? matched?.englishName || line.merchandise.product.title
-                  : matched?.hebrewName || line.merchandise.product.title;
-
-                const price = isEnglish
-                  ? matched?.globalPrice
-                  : matched?.israelPrice;
-
-                const image =
-                  matched?.images?.[0] ||
-                  line.merchandise.product.images?.edges?.[0]?.node?.url;
-                const handle =
-                  matched?.handle || line.merchandise.product.handle;
+              {items.map((line) => {
+                const { title, price, image, handle } = line;
                 const isMaxedOut = maxedOutLines[line.id];
 
                 // ─── All available stock already in the cart? ──
                 // Unknown stock (0/missing) keeps + enabled; Shopify
                 // still caps the quantity either way.
-                const stock = matched?.variants?.find(
-                  (v) => v.id === line.merchandise.id,
-                )?.quantityAvailable;
-                const atStockLimit = stock > 0 && line.quantity >= stock;
+                const atStockLimit = line.stock > 0 && line.quantity >= line.stock;
 
                 return (
                   <div key={line.id} className="cart-drawer__item">
@@ -193,9 +166,9 @@ export default function CartDrawer() {
                       </Link>
 
                       {/* ─── Variant info (color/size) ───── */}
-                      {line.merchandise.title !== "Default Title" && (
+                      {line.variant && (
                         <p className="cart-drawer__item-variant">
-                          {line.merchandise.title}
+                          {line.variant}
                         </p>
                       )}
 
