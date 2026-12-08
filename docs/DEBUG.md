@@ -2,6 +2,13 @@
 
 One entry per bug fixed: symptom, error, cause, fix, lesson. Newest first.
 
+## 2026-12-08: real password-reset links said "Invalid Link" (#79)
+- **Symptom:** clicking "reset password" in Shopify's email opened the site's reset page with "Invalid Link. The password reset link is invalid or has expired."
+- **Error:** none; the page's own address check refused the link.
+- **Cause:** #66 only allowed reset links on `NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN` (`the-container-8482.myshopify.com`) and thecontaineronline.com. Shopify's emails use the store's permanent address `ahuqq5-af.myshopify.com`: the same store under another name. The tests used made-up links, so they passed.
+- **Fix:** allow the permanent address too (`src/lib/resetUrl.js`), with a test using the address from a real email.
+- **Lesson:** when checking addresses that come from an outside service, test with one real example from that service, not only ones you made up.
+
 ## 2026-12-08: checkout on the preview asked for a security check that wasn't there (#48)
 - **Symptom:** on the Vercel preview, "Pay" said "please complete the security check above the Pay button", but there was nothing to complete.
 - **Error:** browser console: `[Cloudflare Turnstile] Error: 110200` (domain not authorized).
