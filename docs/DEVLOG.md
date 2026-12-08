@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: one loading screen for Art and Fashion (#28)
+- **What:** the two identical store loading screens (code + 87-line styles) are now one component; each route's `loading.js` re-exports it.
+- **Files:** `src/components/store/StoreLoading/` (new), `src/app/art/loading.js`, `src/app/fashion/loading.js`.
+- **Why:** code cleanup, step 2.
+
 ## 2026-12-08: removed unused code (#28)
 - **What:** removed `isTurnstileEnabled`, the unused `productType` and variant `altText` / `imageAlt` fields, and merged `englishSize` / `hebrewSize` (always the same value) into `size`.
 - **Files:** `src/lib/turnstile.js`, `src/lib/shopifyQueries.js`, `src/components/item/ItemPage/ItemPage.jsx`.
