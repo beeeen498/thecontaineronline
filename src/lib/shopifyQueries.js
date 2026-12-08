@@ -24,7 +24,6 @@ function buildProduct(node, meta) {
       price: parseFloat(v.price?.amount || 0),
       selectedOptions: v.selectedOptions || [],
       image: v.image?.url || null,
-      imageAlt: v.image?.altText || null,
     })) || [];
 
   const firstVariant = variants[0];
@@ -55,8 +54,7 @@ function buildProduct(node, meta) {
         ?.split(",")
         .map((c) => c.trim())
         .filter(Boolean) || [],
-    englishSize: meta.size,
-    hebrewSize: meta.size,
+    size: meta.size,
     englishCondition: meta.englishcondition,
     hebrewCondition: meta.hebrewcondition,
     englishNotice: meta.englishnotice,
@@ -117,7 +115,6 @@ const VARIANTS_QUERY = `
         }
         image {
           url
-          altText
         }
       }
     }
@@ -147,7 +144,6 @@ async function getCollectionProducts(collectionId) {
               id
               handle
               title
-              productType
               vendor
               description
               priceRange {
@@ -223,7 +219,6 @@ export const getProductByHandle = async (handle) => {
       id
       handle
       title
-      productType
       vendor
       description
       priceRange {
@@ -447,7 +442,6 @@ export const getProductsForVariants = async (variantIds) => {
             id
             handle
             title
-            productType
             vendor
             description
             priceRange {

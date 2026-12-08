@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: removed unused code (#28)
+- **What:** removed `isTurnstileEnabled`, the unused `productType` and variant `altText` / `imageAlt` fields, and merged `englishSize` / `hebrewSize` (always the same value) into `size`.
+- **Files:** `src/lib/turnstile.js`, `src/lib/shopifyQueries.js`, `src/components/item/ItemPage/ItemPage.jsx`.
+- **Why:** code cleanup, step 1.
+
 ## 2026-12-08: jsdelivr only for the widget's font (#27)
 - **What:** the security header no longer allows scripts or styles from `cdn.jsdelivr.net`; fonts only from `cdn.jsdelivr.net/npm/@fontsource/` (the Negishot widget's dyslexia font, the only jsdelivr address in its code).
 - **Files:** `next.config.mjs`, `e2e/csp.spec.js`.
