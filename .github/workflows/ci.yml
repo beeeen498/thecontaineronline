@@ -1,5 +1,6 @@
 # ─── CI ───────────────────────────────────────────────────────
-# Runs on every push and pull request: install, security audit,
+# Runs once per change: on every pull request, and on pushes to main
+# (after a merge). Steps: install, security audit,
 # lint, unit tests, build, end-to-end tests. A red ❌ on GitHub means something here failed.
 #
 # The build doesn't need Shopify. The end-to-end tests do (they show
@@ -12,8 +13,9 @@
 name: CI
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
 
 jobs:
   check:
