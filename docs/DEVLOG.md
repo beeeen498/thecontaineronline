@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: share picture for the site (#58)
+- **What:** links to the site shared on WhatsApp / Facebook show the logo (wide 1200×630 copy of `icon.jpg`, background matched). Product pages keep their product photo. Product descriptions: the code already uses them; only 3 of 97 products have none in Shopify (Amir Cup Set, Mor Vase, Fear of God).
+- **Files:** `src/app/opengraph-image.jpg`, `src/app/opengraph-image.alt.txt`, `e2e/share-image.spec.js`.
+- **Why:** SEO check: the home page had no share picture.
+
 ## 2026-12-08: home page main heading (#56)
 - **What:** the home page has one `h1`, hidden on screen, in the visitor's language (text in the translations file). Shared `.visually-hidden` style in `globals.scss`.
 - **Files:** `src/components/home/Hero/Hero.jsx`, `src/translations/index.js`, `src/styles/globals.scss`, `e2e/home-heading.spec.js`.
