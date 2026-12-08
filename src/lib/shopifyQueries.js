@@ -675,20 +675,14 @@ export const customerRecover = async (email) => {
 };
 
 // ─── Reset Password By URL ────────────────────────────────────
-// Resets the customer's password using the reset URL from the email
+// Resets the customer's password using the reset URL from the email.
+// Server only (src/app/actions/customer.js). Doesn't ask for a login
+// key: after a reset the customer logs in again.
 export const customerResetByUrl = async (resetUrl, password) => {
   const { data } = await client.request(
     `
     mutation customerResetByUrl($resetUrl: URL!, $password: String!) {
       customerResetByUrl(resetUrl: $resetUrl, password: $password) {
-        customer {
-          id
-          email
-        }
-        customerAccessToken {
-          accessToken
-          expiresAt
-        }
         customerUserErrors {
           code
           field

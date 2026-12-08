@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { customerResetByUrl } from '@/lib/shopifyQueries';
+import { resetCustomerPassword } from '@/app/actions/customer';
 import { isShopResetUrl } from '@/lib/resetUrl';
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
 import './ConfirmResetPage.scss';
@@ -36,6 +36,9 @@ export default function ConfirmResetPage() {
   const ERROR_TRANSLATIONS = {
     'Token expired': 'הקישור פג תוקף, בקש קישור חדש',
     'Customer reset token is invalid': 'הקישור אינו תקין, בקש קישור חדש',
+    'Invalid reset link': 'הקישור אינו תקין, בקש קישור חדש',
+    'Password does not meet requirements': 'הסיסמה אינה עומדת בדרישות',
+    'Too many tries. Please wait a few minutes and try again.': 'יותר מדי ניסיונות. נא להמתין כמה דקות ולנסות שוב.',
   };
 
   // ─── Invalid URL State ────────────────────────────────
@@ -76,11 +79,13 @@ export default function ConfirmResetPage() {
 
     setIsLoading(true);
     try {
-      const result = await customerResetByUrl(resetUrl, password);
+      // Checked again and sent to Shopify by the server (src/app/actions/customer.js)
+      const result = await resetCustomerPassword({ resetUrl, password });
 
-      if (result.customerUserErrors?.length > 0) {
-        const msg = result.customerUserErrors[0].message;
-        setError(isHebrew ? (ERROR_TRANSLATIONS[msg] || msg) : msg);
+      if (!result.success) {
+        const msg = result.error;
+        if (!msg) setError(isHebrew ? 'שגיאה באיפוס הסיסמה' : 'Failed to reset password');
+        else setError(isHebrew ? (ERROR_TRANSLATIONS[msg] || msg) : msg);
         return;
       }
 

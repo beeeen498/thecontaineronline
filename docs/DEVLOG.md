@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: password reset through the server (#83)
+- **What:** the "new password" page now calls a server action, `resetCustomerPassword`, like login does: the link and password rules are checked on the server, 5 tries per visitor per 10 minutes, and Shopify is asked without requesting a login key (none reaches the browser). After a reset the customer still goes to the login page (Ben's choice).
+- **Files:** `src/app/actions/customer.js` (+ tests), `src/lib/shopifyQueries.js`, `ConfirmResetPage.jsx`, `e2e/reset-link.spec.js`.
+- **Why:** code cleanup step 8 (#28) and a small security gain.
+
 ## 2026-12-08: Hebrew password boxes (#81)
 - **What:** password boxes type left to right (like email) on login, sign-up, reset and account pages; the 👁 button room only on boxes that have it.
 - **Files:** `LoginPage`, `RegisterPage`, `ConfirmResetPage` (jsx + scss), `AccountPage.jsx`, `e2e/hebrew-password-boxes.spec.js`, `docs/DEBUG.md`.
