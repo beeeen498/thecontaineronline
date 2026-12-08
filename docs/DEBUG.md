@@ -2,6 +2,13 @@
 
 One entry per bug fixed: symptom, error, cause, fix, lesson. Newest first.
 
+## 2026-12-08: expired reset link said "success" (#85)
+- **Symptom:** after #84, submitting a new password with an expired or fake reset link went to the login page as if it had worked.
+- **Error:** none shown; Shopify's refusal was silently ignored.
+- **Cause:** the Storefront client's `client.request` returns `{ data, errors }` and doesn't throw on Shopify errors. `customerResetByUrl` returned only `data?.customerResetByUrl` (empty), and the new server action treated "no `customerUserErrors`" as success. The old browser code crashed on the empty answer, which happened to show "failed".
+- **Fix:** `customerResetByUrl` throws when `errors` is set; the action reports success only when Shopify returns the customer's id. Tests for an empty answer and a missing customer.
+- **Lesson:** decide success from a positive sign (the thing you asked for came back), never from "no error found"; and check how a library reports errors (context7) before relying on it.
+
 ## 2026-12-08: Hebrew login: gap in the email box, password typed from the right (#81)
 - **Symptom:** in Hebrew, the login (and sign-up, reset) email box had a big empty gap on the left; the password was typed from the right while the email was typed from the left.
 - **Error:** none (layout).

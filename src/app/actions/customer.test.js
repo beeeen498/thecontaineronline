@@ -80,9 +80,17 @@ describe("password reset", () => {
     visitorIp = "4.4.4.2";
     customerResetByUrl.mockResolvedValueOnce({ customerUserErrors: [{ message: "Token expired" }] });
     expect(await resetCustomerPassword({ resetUrl: link, password: "Abcd1" })).toEqual({ success: false, error: "Token expired" });
-    customerResetByUrl.mockResolvedValueOnce({ customerUserErrors: [] });
+    customerResetByUrl.mockResolvedValueOnce({ customer: { id: "gid://shopify/Customer/1" }, customerUserErrors: [] });
     expect(await resetCustomerPassword({ resetUrl: link, password: "Abcd1" })).toEqual({ success: true });
     expect(customerResetByUrl).toHaveBeenLastCalledWith(link, "Abcd1");
+  });
+
+  it("never says success when Shopify returns no answer or no customer (#85)", async () => {
+    visitorIp = "4.4.4.5";
+    customerResetByUrl.mockResolvedValueOnce(null);
+    expect(await resetCustomerPassword({ resetUrl: link, password: "Abcd1" })).toMatchObject({ success: false });
+    customerResetByUrl.mockResolvedValueOnce({ customer: null, customerUserErrors: [] });
+    expect(await resetCustomerPassword({ resetUrl: link, password: "Abcd1" })).toMatchObject({ success: false });
   });
 
   it("hides technical errors", async () => {
