@@ -38,7 +38,7 @@ Two kinds of tests:
   The build reads Shopify from `.env.local`. The tests create real (empty, harmless) Shopify carts but never send anything to Hyp.
   CI builds with Cloudflare's public "always fails" Turnstile test keys, so the checkout bot-check test runs there and no test can start a real payment.
 
-**Before a pull request:** `pnpm lint && pnpm test && pnpm test:e2e`. CI runs the same on every push.
+**Before a pull request:** `pnpm lint && pnpm test && pnpm test:e2e`. CI runs the same once per change: on every pull request, and on `main` after a merge.
 
 ## Environment variables
 
