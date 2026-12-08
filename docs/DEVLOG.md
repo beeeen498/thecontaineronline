@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: private links kept out of analytics (#27)
+- **What:** Vercel Analytics gets `/checkout/success` and `/account/reset/confirm` without the part after `?` (Hyp payment details, Shopify reset link), via `beforeSend`. The success page's address is not cleared after reading: refreshing the page relies on it.
+- **Files:** `src/lib/analytics.js` (+ test), `src/components/shared/SiteAnalytics/SiteAnalytics.jsx`, `src/app/layout.js`.
+- **Why:** 2026-11-30 review: private codes reached analytics.
+
 ## 2026-12-08: limits on account actions (#27)
 - **What:** 10 login tries and 5 sign-ups per visitor per 10 minutes ("too many tries", translated on the Hebrew pages); the "delete my account" request email is sent at most once per customer per day. In-memory, like the checkout limit (ADR 0002).
 - **Files:** `src/app/actions/customer.js` (+ test), `LoginPage.jsx`, `RegisterPage.jsx`.
