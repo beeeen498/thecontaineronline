@@ -83,7 +83,9 @@ export async function loginCustomer({ email, password } = {}) {
     const customer = await getCustomer(result.customerAccessToken.accessToken);
     return { success: true, customer };
   } catch (err) {
-    return { success: false, error: err.message };
+    // Unexpected failure: log it, never show technical text to visitors
+    console.error("Login error:", err.message);
+    return { success: false };
   }
 }
 
@@ -104,7 +106,8 @@ export async function registerCustomer({ firstName, lastName, email, password } 
     const login = await loginCustomer({ email, password });
     return login.success ? login : { success: false, error: "Registration failed" };
   } catch (err) {
-    return { success: false, error: err.message };
+    console.error("Register error:", err.message);
+    return { success: false };
   }
 }
 
@@ -223,6 +226,7 @@ export async function updateCurrentCustomer({ email, currentPassword, newPasswor
     }
     return { success: true, customer: { ...customer, ...result.customer } };
   } catch (err) {
-    return { success: false, error: err.message };
+    console.error("Update customer error:", err.message);
+    return { success: false };
   }
 }

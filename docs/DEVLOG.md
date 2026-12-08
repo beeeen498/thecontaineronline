@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: account errors without technical text (#27)
+- **What:** login, sign-up and account updates no longer send Shopify's raw error text to the page on unexpected failures; it's logged, and the page shows its own plain message.
+- **Files:** `src/app/actions/customer.js` (+ test).
+- **Why:** technical text can reveal how the site works, and means nothing to shoppers.
+
 ## 2026-12-08: CI runs once per change (#63)
 - **What:** CI runs on pull requests and on pushes to `main` only, instead of on every push too.
 - **Files:** `.github/workflows/ci.yml`.
