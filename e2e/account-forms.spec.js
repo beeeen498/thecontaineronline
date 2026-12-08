@@ -9,6 +9,19 @@ for (const language of LANGUAGES) {
   test.describe(language, () => {
     test.use({ language });
 
+    test("sign-up: the password rules tick as you type", async ({ page }) => {
+      await page.goto("/account/register");
+      const password = page.locator("#register-page-password");
+      await password.fill("ab");
+      const rules = page.locator(".password-requirements__item");
+      await expect(rules).toHaveCount(4);
+      await expect(rules.first()).toContainText(language === "Hebrew" ? "לפחות 5 תווים" : "At least 5 characters");
+      await expect(page.locator(".password-requirements__item--met")).toHaveCount(1); // lowercase only
+      await expect(page.locator(".register-page__submit")).toBeDisabled();
+      await password.fill("Abcd1");
+      await expect(page.locator(".password-requirements__item--met")).toHaveCount(4);
+    });
+
     test("login: Enter submits and the error is announced", async ({ page }) => {
       // Login runs as a server action (a POST to the page itself). Answer it
       // here with a failure, so nothing is sent to Shopify.

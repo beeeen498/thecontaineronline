@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: shared password rules (#28)
+- **What:** the sign-up, password-reset and account pages each had their own copy of the password rules, the ✓/✗ list and its styles. Now: `src/lib/passwordRules.js` (+ test), one `PasswordRequirements` component, and the rule texts in the translations file. Browser test for the list in both languages.
+- **Files:** `src/lib/passwordRules.js`, `src/components/account/PasswordRequirements/`, `RegisterPage`, `ConfirmResetPage`, `AccountPage` (jsx + scss), `src/translations/index.js`, `e2e/account-forms.spec.js`.
+- **Why:** code cleanup, step 4: change a password rule in one place.
+
 ## 2026-12-08: cart items worked out in one place (#28)
 - **What:** the cart drawer and checkout page both matched cart lines to products (name, price, picture, stock) with their own copies of the code; now one function, `cartItems` / `cartTotal`.
 - **Files:** `src/lib/cartItems.js` (+ test), `CartDrawer.jsx`, `CheckoutPage.jsx`.

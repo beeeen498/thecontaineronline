@@ -7,6 +7,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useTranslations } from "@/hooks/useTranslations";
 import { orderTotal } from "@/lib/price";
 import "./AccountPage.scss";
+import PasswordRequirements from '@/components/account/PasswordRequirements/PasswordRequirements';
+import { isPasswordValid } from '@/lib/passwordRules';
 
 // ─── AccountPage ──────────────────────────────────────────────
 // Protected page — redirects to /account/login if not logged in
@@ -47,12 +49,6 @@ export default function AccountPage() {
   const [passwordSuccess, setPasswordSuccess] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordFocused, setPasswordFocused] = useState(false);
-  const [passwordChecks, setPasswordChecks] = useState({
-    length: false,
-    uppercase: false,
-    lowercase: false,
-    number: false,
-  });
 
   // ─── Redirect if not logged in ────────────────────────
   useEffect(() => {
@@ -151,10 +147,7 @@ export default function AccountPage() {
     }
 
     if (
-      !passwordChecks.length ||
-      !passwordChecks.uppercase ||
-      !passwordChecks.lowercase ||
-      !passwordChecks.number
+      !isPasswordValid(newPassword)
     ) {
       setPasswordError(
         isHebrew
@@ -390,49 +383,11 @@ export default function AccountPage() {
                     value={newPassword}
                     onFocus={() => setPasswordFocused(true)}
                     onBlur={() => setPasswordFocused(false)}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setNewPassword(val);
-                      setPasswordChecks({
-                        length: val.length >= 5,
-                        uppercase: /[A-Z]/.test(val),
-                        lowercase: /[a-z]/.test(val),
-                        number: /[0-9]/.test(val),
-                      });
-                    }}
+                    onChange={(e) => setNewPassword(e.target.value)}
                     autoComplete="new-password"
                   />
                   {passwordFocused && (
-                    <ul className="account-page__requirements">
-                      <li
-                        className={`account-page__requirement ${passwordChecks.length ? "account-page__requirement--met" : ""}`}
-                      >
-                        {passwordChecks.length ? "✓" : "✗"}{" "}
-                        {isHebrew ? "לפחות 5 תווים" : "At least 5 characters"}
-                      </li>
-                      <li
-                        className={`account-page__requirement ${passwordChecks.uppercase ? "account-page__requirement--met" : ""}`}
-                      >
-                        {passwordChecks.uppercase ? "✓" : "✗"}{" "}
-                        {isHebrew
-                          ? "לפחות אות גדולה אחת"
-                          : "At least one uppercase letter"}
-                      </li>
-                      <li
-                        className={`account-page__requirement ${passwordChecks.lowercase ? "account-page__requirement--met" : ""}`}
-                      >
-                        {passwordChecks.lowercase ? "✓" : "✗"}{" "}
-                        {isHebrew
-                          ? "לפחות אות קטנה אחת"
-                          : "At least one lowercase letter"}
-                      </li>
-                      <li
-                        className={`account-page__requirement ${passwordChecks.number ? "account-page__requirement--met" : ""}`}
-                      >
-                        {passwordChecks.number ? "✓" : "✗"}{" "}
-                        {isHebrew ? "לפחות ספרה אחת" : "At least one number"}
-                      </li>
-                    </ul>
+                    <PasswordRequirements password={newPassword} />
                   )}
                 </div>
 

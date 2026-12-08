@@ -7,6 +7,8 @@ import { useCustomer } from "@/contexts/CustomerContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
 import "./RegisterPage.scss";
+import PasswordRequirements from '@/components/account/PasswordRequirements/PasswordRequirements';
+import { isPasswordValid } from '@/lib/passwordRules';
 
 // ─── RegisterPage ─────────────────────────────────────────────
 // Handles new customer registration
@@ -26,12 +28,6 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [passwordFocused, setPasswordFocused] = useState(false);
-  const [passwordChecks, setPasswordChecks] = useState({
-    length: false,
-    uppercase: false,
-    lowercase: false,
-    number: false,
-  });
   const [showPassword, setShowPassword] = useState(false);
 
   // ─── Submit Handler ───────────────────────────────────
@@ -152,16 +148,7 @@ export default function RegisterPage() {
                 value={password}
                 onFocus={() => setPasswordFocused(true)}
                 onBlur={() => setPasswordFocused(false)}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setPassword(val);
-                  setPasswordChecks({
-                    length: val.length >= 5,
-                    uppercase: /[A-Z]/.test(val),
-                    lowercase: /[a-z]/.test(val),
-                    number: /[0-9]/.test(val),
-                  });
-                }}
+                onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
                 required
               />
@@ -177,36 +164,7 @@ export default function RegisterPage() {
 
             {/* ─── Password Requirements ──────────────────────── */}
             {passwordFocused && (
-              <ul className="register-page__requirements">
-                <li
-                  className={`register-page__requirement ${passwordChecks.length ? "register-page__requirement--met" : ""}`}
-                >
-                  {passwordChecks.length ? "✓" : "✗"}{" "}
-                  {isHebrew ? "לפחות 5 תווים" : "At least 5 characters"}
-                </li>
-                <li
-                  className={`register-page__requirement ${passwordChecks.uppercase ? "register-page__requirement--met" : ""}`}
-                >
-                  {passwordChecks.uppercase ? "✓" : "✗"}{" "}
-                  {isHebrew
-                    ? "לפחות אות גדולה אחת"
-                    : "At least one uppercase letter"}
-                </li>
-                <li
-                  className={`register-page__requirement ${passwordChecks.lowercase ? "register-page__requirement--met" : ""}`}
-                >
-                  {passwordChecks.lowercase ? "✓" : "✗"}{" "}
-                  {isHebrew
-                    ? "לפחות אות קטנה אחת"
-                    : "At least one lowercase letter"}
-                </li>
-                <li
-                  className={`register-page__requirement ${passwordChecks.number ? "register-page__requirement--met" : ""}`}
-                >
-                  {passwordChecks.number ? "✓" : "✗"}{" "}
-                  {isHebrew ? "לפחות ספרה אחת" : "At least one number"}
-                </li>
-              </ul>
+              <PasswordRequirements password={password} />
             )}
           </div>
 
@@ -216,10 +174,7 @@ export default function RegisterPage() {
             type="submit"
             disabled={
               isLoading ||
-              !passwordChecks.length ||
-              !passwordChecks.uppercase ||
-              !passwordChecks.lowercase ||
-              !passwordChecks.number
+              !isPasswordValid(password)
             }
           >
             {isLoading
