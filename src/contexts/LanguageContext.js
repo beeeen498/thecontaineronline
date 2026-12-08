@@ -8,7 +8,7 @@ import {
   useCallback,
   useSyncExternalStore,
 } from 'react';
-import { LANGUAGES, LANGUAGE_COOKIE } from '@/lib/language';
+import { LANGUAGES, LANGUAGE_COOKIE, DEFAULT_LANGUAGE } from '@/lib/language';
 
 const subscribeNoop = () => () => {};
 
@@ -45,11 +45,14 @@ export const LanguageProvider = ({ children, initialLanguage = null }) => {
   // initialLanguage comes from the cookie (read on the server).
   // `stored` = older choice saved only in localStorage; undefined
   // until the browser has hydrated (server snapshot).
-  // language null = no choice yet → the language picker is shown.
+  // `hasChosen` false = no choice yet → the language picker is shown,
+  // and the page is in DEFAULT_LANGUAGE (Hebrew) meanwhile.
   // `ready` = we've checked the browser for an older saved choice.
   const [chosen, setChosen] = useState(initialLanguage);
   const stored = useSyncExternalStore(subscribeNoop, readStoredLanguage, () => undefined);
-  const language = chosen ?? (LANGUAGES.includes(stored) ? stored : null);
+  const choice = chosen ?? (LANGUAGES.includes(stored) ? stored : null);
+  const language = choice ?? DEFAULT_LANGUAGE;
+  const hasChosen = choice != null;
   const ready = chosen != null || stored !== undefined;
 
   // ─── Move an older localStorage choice into the cookie ──────
@@ -69,7 +72,7 @@ export const LanguageProvider = ({ children, initialLanguage = null }) => {
   }, [language, setLanguage]);
 
   return (
-    <LanguageContext.Provider value={{ language, ready, setLanguage, toggleLanguage }}>
+    <LanguageContext.Provider value={{ language, hasChosen, ready, setLanguage, toggleLanguage }}>
       {children}
     </LanguageContext.Provider>
   );

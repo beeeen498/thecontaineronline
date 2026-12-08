@@ -3,6 +3,15 @@ import ItemPage from '@/components/item/ItemPage/ItemPage';
 import { notFound } from 'next/navigation';
 import Script from 'next/script';
 import { toJsonLd } from '@/lib/jsonLd';
+import { pageLanguage, pageMetadata, seoTexts } from '@/lib/seo';
+
+// Product name and description in the page's language (English if
+// the Hebrew field is empty in Shopify)
+function productTexts(product, language) {
+  return language === 'Hebrew'
+    ? { name: product.hebrewName || product.englishName, description: product.hebrewDescription || product.englishDescription }
+    : { name: product.englishName, description: product.englishDescription };
+}
 
 // ─── Dynamic Metadata ─────────────────────────────────────────
 export async function generateMetadata({ params }) {
@@ -13,17 +22,14 @@ export async function generateMetadata({ params }) {
   // products return a real 404 status instead of 200
   if (!product) notFound();
 
-  return {
-    title: product.englishName,
-    alternates: { canonical: `/item/${handle}` },
-    description: product.englishDescription || `${product.englishName} — available at The Container.`,
-    openGraph: {
-      title: `${product.englishName} | The Container`,
-      description: product.englishDescription || `${product.englishName} — available at The Container.`,
-      url: `https://thecontaineronline.com/item/${handle}`,
-      images: product.images?.[0] ? [{ url: product.images[0] }] : [],
-    },
-  };
+  const seo = await seoTexts();
+  const { name, description } = productTexts(product, await pageLanguage());
+  return pageMetadata({
+    title: name,
+    description: description || `${name} — ${seo.availableAt}`,
+    path: `/item/${handle}`,
+    images: product.images?.[0] ? [{ url: product.images[0] }] : [],
+  });
 }
 
 // ─── Item Route ───────────────────────────────────────────────
@@ -40,11 +46,14 @@ export default async function ItemRoute({ params }) {
   );
 
   // ─── JSON-LD (escaped: src/lib/jsonLd.js) ────────────────
+  const language = await pageLanguage();
+  const isHebrew = language === 'Hebrew';
+  const { name, description } = productTexts(product, language);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.englishName,
-    description: product.englishDescription,
+    name,
+    description,
     image: product.images || [],
     brand: {
       '@type': 'Brand',
@@ -53,8 +62,9 @@ export default async function ItemRoute({ params }) {
     offers: {
       '@type': 'Offer',
       url: `https://thecontaineronline.com/item/${product.handle}`,
-      priceCurrency: 'USD',
-      price: product.globalPrice,
+      // Hebrew pages show ₪ (Israel price), English pages $ (global)
+      priceCurrency: isHebrew ? 'ILS' : 'USD',
+      price: isHebrew ? product.israelPrice : product.globalPrice,
       availability: product.inStock
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',

@@ -1,7 +1,8 @@
 import { Belleza, Assistant, Titillium_Web } from "next/font/google";
 import { cookies } from "next/headers";
 import { LanguageProvider } from "@/contexts/LanguageContext";
-import { LANGUAGES, LANGUAGE_COOKIE } from "@/lib/language";
+import { LANGUAGES, LANGUAGE_COOKIE, DEFAULT_LANGUAGE } from "@/lib/language";
+import { seoTexts } from "@/lib/seo";
 import Footer from "@/components/shared/Footer/Footer";
 import CookieConsent from "@/components/shared/CookieConsent/CookieConsent";
 import CartDrawer from "@/components/cart/CartDrawer/CartDrawer";
@@ -39,47 +40,38 @@ const titilliumWeb = Titillium_Web({
 });
 
 // ─── Metadata ─────────────────────────────────────────────────
-export const metadata = {
-  // Base for relative URLs (canonical links, social preview images)
-  metadataBase: new URL("https://thecontaineronline.com"),
-  title: {
-    default: "The Container | Art & Fashion",
-    template: "%s | The Container",
-  },
-  description:
-    "The Container — a unique studio for handmade ceramic art and authentic luxury fashion. Based in Israel.",
-  keywords: [
-    "art",
-    "fashion",
-    "ceramic",
-    "luxury",
-    "Israel",
-    "handmade",
-    "אמנות",
-    "אופנה",
-  ],
-  openGraph: {
-    title: "The Container | Art & Fashion",
-    description:
-      "A unique studio for handmade ceramic art and authentic luxury fashion.",
-    url: "https://thecontaineronline.com",
-    siteName: "The Container",
-    locale: "en_US",
-    type: "website",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+export async function generateMetadata() {
+  const seo = await seoTexts();
+  return {
+    // Base for relative URLs (canonical links, social preview images)
+    metadataBase: new URL("https://thecontaineronline.com"),
+    title: {
+      default: seo.home.title,
+      template: `%s | ${seo.siteName}`,
+    },
+    description: seo.home.description,
+    openGraph: {
+      title: seo.home.title,
+      description: seo.home.description,
+      url: "https://thecontaineronline.com",
+      siteName: seo.siteName,
+      locale: seo.locale,
+      type: "website",
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
 
 // ─── Root Layout ──────────────────────────────────────────────
 // Language comes from the cookie so the first HTML is already in the
-// visitor's language and direction. No cookie → English + picker.
+// visitor's language and direction. No cookie → Hebrew + picker.
 export default async function RootLayout({ children }) {
   const saved = (await cookies()).get(LANGUAGE_COOKIE)?.value;
   const initialLanguage = LANGUAGES.includes(saved) ? saved : null;
-  const isHebrew = initialLanguage === "Hebrew";
+  const isHebrew = (initialLanguage ?? DEFAULT_LANGUAGE) === "Hebrew";
 
   return (
     <html

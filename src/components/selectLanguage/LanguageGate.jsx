@@ -9,8 +9,8 @@ import SelectLanguagePage from './SelectLanguagePage';
 // the full-screen language picker is shown on top of it.
 
 export default function LanguageGate({ children }) {
-  const { language, ready } = useLanguage();
-  const showPicker = ready && !language;
+  const { hasChosen, ready } = useLanguage();
+  const showPicker = ready && !hasChosen;
 
   return (
     <>

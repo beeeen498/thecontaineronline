@@ -1,24 +1,22 @@
 import ArticlePage from '@/components/article/ArticlePage/ArticlePage';
 import articlesData from '@/data/articlesData';
+import { pageLanguage, pageMetadata, seoTexts } from '@/lib/seo';
 
 // ─── Dynamic Metadata ─────────────────────────────────────────
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const article = articlesData[id];
+  if (!article) return { title: (await seoTexts()).articleNotFound.title };
 
-  if (!article) return { title: 'Article Not Found' };
-
-  return {
-    title: article.titleEnglish,
-    alternates: { canonical: `/info/article/${id}` },
-    description: article.textEnglish?.slice(0, 160) || article.titleEnglish,
-    openGraph: {
-      title: `${article.titleEnglish} | The Container`,
-      description: article.textEnglish?.slice(0, 160),
-      url: `https://thecontaineronline.com/info/article/${id}`,
-      images: article.imagePath ? [{ url: article.imagePath }] : [],
-    },
-  };
+  const isHebrew = (await pageLanguage()) === 'Hebrew';
+  const title = isHebrew ? article.titleHebrew : article.titleEnglish;
+  const text = isHebrew ? article.textHebrew : article.textEnglish;
+  return pageMetadata({
+    title,
+    description: text?.slice(0, 160) || title,
+    path: `/info/article/${id}`,
+    images: article.imagePath ? [{ url: article.imagePath }] : [],
+  });
 }
 
 // ─── Article Route ────────────────────────────────────────────

@@ -1,18 +1,11 @@
 import { getArtProducts } from "@/lib/catalog";
 import ArtStorePage from "@/components/store/ArtStorePage/ArtStorePage";
+import { staticPageMetadata } from "@/lib/seo";
 
 // ─── Metadata ─────────────────────────────────────────────────
-export const metadata = {
-  title: "Art",
-  alternates: { canonical: "/art" },
-  description:
-    "Handmade ceramic art — vases, cups, bowls, plates, ashtrays and more. Each piece crafted with passion and attention to detail.",
-  openGraph: {
-    title: "Art | The Container",
-    description: "Handmade ceramic art — vases, cups, bowls, plates and more.",
-    url: "https://thecontaineronline.com/art",
-  },
-};
+export function generateMetadata() {
+  return staticPageMetadata("art", "/art");
+}
 
 // ─── Art Route ────────────────────────────────────────────────
 // Server component — fetches all products from Shopify
