@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: Hebrew password boxes (#81)
+- **What:** password boxes type left to right (like email) on login, sign-up, reset and account pages; the 👁 button room only on boxes that have it.
+- **Files:** `LoginPage`, `RegisterPage`, `ConfirmResetPage` (jsx + scss), `AccountPage.jsx`, `e2e/hebrew-password-boxes.spec.js`, `docs/DEBUG.md`.
+- **Why:** reported by Ben: gap in the Hebrew email box, password typed from the right.
+
 ## 2026-12-08: password reset links work again (#79)
 - **What:** the reset-link check also allows `ahuqq5-af.myshopify.com`, the store's permanent address that Shopify's reset emails use.
 - **Files:** `src/lib/resetUrl.js` (+ test), `docs/DEBUG.md`.

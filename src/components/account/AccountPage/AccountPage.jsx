@@ -326,6 +326,7 @@ export default function AccountPage() {
                     name="emailPassword"
                     className="account-page__input"
                     type="password"
+                    dir="ltr"
                     value={emailPassword}
                     onChange={(e) => setEmailPassword(e.target.value)}
                     autoComplete="current-password"
@@ -365,6 +366,7 @@ export default function AccountPage() {
                     name="currentPassword"
                     className="account-page__input"
                     type="password"
+                    dir="ltr"
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     autoComplete="current-password"
@@ -380,6 +382,7 @@ export default function AccountPage() {
                     name="newPassword"
                     className="account-page__input"
                     type="password"
+                    dir="ltr"
                     value={newPassword}
                     onFocus={() => setPasswordFocused(true)}
                     onBlur={() => setPasswordFocused(false)}
@@ -400,6 +403,7 @@ export default function AccountPage() {
                     name="confirmNewPassword"
                     className="account-page__input"
                     type="password"
+                    dir="ltr"
                     value={confirmNewPassword}
                     onChange={(e) => setConfirmNewPassword(e.target.value)}
                     autoComplete="new-password"

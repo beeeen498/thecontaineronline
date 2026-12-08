@@ -2,6 +2,13 @@
 
 One entry per bug fixed: symptom, error, cause, fix, lesson. Newest first.
 
+## 2026-12-08: Hebrew login: gap in the email box, password typed from the right (#81)
+- **Symptom:** in Hebrew, the login (and sign-up, reset) email box had a big empty gap on the left; the password was typed from the right while the email was typed from the left.
+- **Error:** none (layout).
+- **Cause:** `[dir="rtl"] &__input { padding-left: xl }` (room for the 👁 button) matched every input, also email, which has no button; the page is RTL, so the rule applied even to the email box set to `dir="ltr"`. Password inputs had no `dir="ltr"`.
+- **Fix:** all password inputs `dir="ltr"`; the 👁 wrapper is `dir="ltr"`; the extra room only on inputs inside that wrapper; RTL padding rules removed. Browser test in Hebrew.
+- **Lesson:** `[dir="rtl"] &` matches through any ancestor, so a `dir` on the element itself doesn't stop it; give room for a button only where the button is.
+
 ## 2026-12-08: real password-reset links said "Invalid Link" (#79)
 - **Symptom:** clicking "reset password" in Shopify's email opened the site's reset page with "Invalid Link. The password reset link is invalid or has expired."
 - **Error:** none; the page's own address check refused the link.
