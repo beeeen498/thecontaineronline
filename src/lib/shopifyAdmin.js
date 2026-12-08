@@ -124,6 +124,7 @@ export async function getDraftOrder(id) {
       draftOrder(id: $id) {
         id
         status
+        tags
         customAttributes { key value }
       }
     }`,
