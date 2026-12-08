@@ -18,8 +18,10 @@ export async function generateMetadata({ params }) {
   const { handle } = await params;
   const product = await getProductByHandle(handle);
 
-  // notFound() here (before the page starts streaming) makes missing
-  // products return a real 404 status instead of 200
+  // Missing products show the not-found page, marked noindex. The status
+  // stays 200: loading.js starts the response first (Next.js docs:
+  // loading.js → Status codes). Junk addresses never reach Shopify
+  // (src/lib/productHandle.js).
   if (!product) notFound();
 
   const seo = await seoTexts();

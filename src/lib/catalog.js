@@ -9,10 +9,14 @@ import {
   getFashionProducts as fetchFashionProducts,
   getProductByHandle as fetchProductByHandle,
 } from "./shopifyQueries";
+import { isProductHandle } from "./productHandle";
 
 const options = { revalidate: 60, tags: ["products"] };
 
 export const getAllProducts = unstable_cache(fetchAllProducts, ["all-products"], options);
 export const getArtProducts = unstable_cache(fetchArtProducts, ["art-products"], options);
 export const getFashionProducts = unstable_cache(fetchFashionProducts, ["fashion-products"], options);
-export const getProductByHandle = unstable_cache(fetchProductByHandle, ["product-by-handle"], options);
+const cachedProductByHandle = unstable_cache(fetchProductByHandle, ["product-by-handle"], options);
+// Junk addresses get null (→ "not found") without a Shopify request
+export const getProductByHandle = async (handle) =>
+  isProductHandle(handle) ? cachedProductByHandle(handle) : null;
