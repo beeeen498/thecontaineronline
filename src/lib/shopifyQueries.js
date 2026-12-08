@@ -121,6 +121,31 @@ const VARIANTS_QUERY = `
   }
 `;
 
+// ─── Product fields ───────────────────────────────────────────
+// What every product request asks for (store list, product page,
+// cart). `images`: how many pictures (the cart needs only the first).
+const productFields = (images = 10) => `
+  id
+  handle
+  title
+  vendor
+  description
+  priceRange {
+    minVariantPrice {
+      amount
+    }
+  }
+  images(first: ${images}) {
+    edges {
+      node {
+        url
+      }
+    }
+  }
+  ${METAFIELD_IDENTIFIERS}
+  ${VARIANTS_QUERY}
+`;
+
 // ─── Collection IDs ───────────────────────────────────────────
 const ART_COLLECTION_ID = "gid://shopify/Collection/508658417698";
 const FASHION_COLLECTION_ID = "gid://shopify/Collection/508658450466";
@@ -141,25 +166,7 @@ async function getCollectionProducts(collectionId) {
           }
           edges {
             node {
-              id
-              handle
-              title
-              vendor
-              description
-              priceRange {
-                minVariantPrice {
-                  amount
-                }
-              }
-              images(first: 10) {
-                edges {
-                  node {
-                    url
-                  }
-                }
-              }
-              ${METAFIELD_IDENTIFIERS}
-              ${VARIANTS_QUERY}
+              ${productFields()}
             }
           }
         }
@@ -216,25 +223,7 @@ export const getProductByHandle = async (handle) => {
   const { data } = await client.request(
     `query productByHandle($handle: String!) {
     productByHandle(handle: $handle) {
-      id
-      handle
-      title
-      vendor
-      description
-      priceRange {
-        minVariantPrice {
-          amount
-        }
-      }
-      images(first: 10) {
-        edges {
-          node {
-            url
-          }
-        }
-      }
-      ${METAFIELD_IDENTIFIERS}
-      ${VARIANTS_QUERY}
+      ${productFields()}
     }
   }`,
     { variables: { handle } },
@@ -439,25 +428,7 @@ export const getProductsForVariants = async (variantIds) => {
       nodes(ids: $ids) {
         ... on ProductVariant {
           product {
-            id
-            handle
-            title
-            vendor
-            description
-            priceRange {
-              minVariantPrice {
-                amount
-              }
-            }
-            images(first: 1) {
-              edges {
-                node {
-                  url
-                }
-              }
-            }
-            ${METAFIELD_IDENTIFIERS}
-            ${VARIANTS_QUERY}
+            ${productFields(1)}
           }
         }
       }

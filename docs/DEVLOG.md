@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: one list of product fields (#28)
+- **What:** the store list, product page and cart requests each repeated the same product fields; now one `productFields(images)` block (the cart asks for 1 picture, the others 10).
+- **Files:** `src/lib/shopifyQueries.js`.
+- **Why:** code cleanup, step 6: add a product field in one place.
+
 ## 2026-12-08: shared store logic for Art and Fashion (#28)
 - **What:** the two store pages repeated the address handling, category list, card data and paging. Now in `src/lib/storeFilters.js` (+ tests) and `src/hooks/useStoreParams.js`; each page keeps only its own filters (Art: number of items; Fashion: brand, colors). Fixed on the way: a brand named "1" was dropped from the address; a junk `?page=` now means page 1. New browser test for the category filter. Removed the empty `FashionStorePage.scss`.
 - **Files:** `src/lib/storeFilters.js`, `src/hooks/useStoreParams.js`, `ArtStorePage.jsx`, `FashionStorePage.jsx`, `e2e/store-filters.spec.js`.
