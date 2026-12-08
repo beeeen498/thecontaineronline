@@ -482,7 +482,7 @@ export const getProductsForVariants = async (variantIds) => {
 };
 
 // ─── Checkout pricing ─────────────────────────────────────────
-// Returns { [variantId]: { israelPrice, globalPrice, title } } using the
+// Returns { [variantId]: { israelPrice, globalPrice, names } } using the
 // same price rules as the storefront display. Used server-side only.
 export const getVariantPricing = async (variantIds) => {
   const { data } = await client.request(
@@ -502,6 +502,12 @@ export const getVariantPricing = async (variantIds) => {
             globalprice: metafield(namespace: "custom", key: "globalprice") {
               value
             }
+            hebrewname: metafield(namespace: "custom", key: "hebrewname") {
+              value
+            }
+            englishname: metafield(namespace: "custom", key: "englishname") {
+              value
+            }
           }
         }
       }
@@ -513,8 +519,14 @@ export const getVariantPricing = async (variantIds) => {
   const pricing = {};
   data.nodes?.forEach((node) => {
     if (!node?.id || !node.product) return;
+    // The shop keeps names in metafields; Title is only the fallback
+    const variant = node.title !== "Default Title" ? ` — ${node.title}` : "";
+    const { title, hebrewname, englishname } = node.product;
     pricing[node.id] = {
-      title: `${node.product.title}${node.title !== "Default Title" ? ` — ${node.title}` : ""}`,
+      names: {
+        Hebrew: `${hebrewname?.value || title}${variant}`,
+        English: `${englishname?.value || title}${variant}`,
+      },
       israelPrice: parseIsraelPrice(node.product.priceRange.minVariantPrice.amount),
       globalPrice: parseGlobalPrice(node.product.globalprice?.value),
     };

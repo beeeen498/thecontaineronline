@@ -18,7 +18,7 @@ vi.mock("@/lib/shopifyQueries", () => ({
     lines: { edges: [{ node: { merchandise: { id: "gid://shopify/ProductVariant/1" }, quantity: 1 } }] },
   })),
   getVariantPricing: vi.fn(async () => ({
-    "gid://shopify/ProductVariant/1": { title: "Test item", israelPrice: 89, globalPrice: 25 },
+    "gid://shopify/ProductVariant/1": { names: { Hebrew: "פריט בדיקה", English: "Test item" }, israelPrice: 89, globalPrice: 25 },
   })),
   getCustomer: vi.fn(),
 }));
@@ -29,10 +29,10 @@ vi.mock("@/lib/shopifyAdmin", () => ({
 const { createHypPayment } = await import("./createHypPayment");
 const { createDraftOrder } = await import("@/lib/shopifyAdmin");
 
-const checkout = (turnstileToken) =>
+const checkout = (turnstileToken, language = "English") =>
   createHypPayment({
     cartId: "gid://shopify/Cart/abc",
-    language: "English",
+    language,
     turnstileToken,
     details: {
       firstName: "Test",
@@ -71,5 +71,20 @@ describe("createHypPayment bot protection", () => {
     createDraftOrder.mockClear();
     expect(await checkout("human")).toEqual({ success: false, error: "rate_limited" });
     expect(createDraftOrder).not.toHaveBeenCalled();
+  });
+});
+
+// Hyp's page shows the item line (`Info`) in the shopper's language (#50)
+describe("createHypPayment item names", () => {
+  const sentInfo = () => new URL(fetch.mock.calls[0][0]).searchParams.get("Info");
+
+  it("sends the Hebrew name to Hebrew shoppers", async () => {
+    await checkout("human", "Hebrew");
+    expect(sentInfo()).toBe("1 × פריט בדיקה");
+  });
+
+  it("sends the English name to English shoppers", async () => {
+    await checkout("human", "English");
+    expect(sentInfo()).toBe("1 × Test item");
   });
 });
