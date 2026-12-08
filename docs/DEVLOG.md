@@ -7,6 +7,10 @@ Short dated entries: what changed, which files, why. Newest first.
 - **Files:** `LoginPage`, `RegisterPage`, `ConfirmResetPage` (jsx + scss), `AccountPage.jsx`, `e2e/hebrew-password-boxes.spec.js`, `docs/DEBUG.md`.
 - **Why:** reported by Ben: gap in the Hebrew email box, password typed from the right.
 
+## 2026-12-08: account page split up (#28)
+- **What:** `AccountPage.jsx` 509 → 92 lines: `OrderHistory`, `UpdateEmailForm`, `UpdatePasswordForm`, `AccountActions` (log out, delete), each with its own state. Styles unchanged (`AccountPage.scss`). Small difference: text typed in the settings forms is now cleared when switching to the Orders tab and back.
+- **Files:** `src/components/account/{AccountPage,OrderHistory,UpdateEmailForm,UpdatePasswordForm,AccountActions}/`.
+- **Why:** code cleanup, step 7 (part 2). No automated test reaches the logged-in page (needs a real Shopify login): checked by hand on the preview.
 ## 2026-12-08: password reset links work again (#79)
 - **What:** the reset-link check also allows `ahuqq5-af.myshopify.com`, the store's permanent address that Shopify's reset emails use.
 - **Files:** `src/lib/resetUrl.js` (+ test), `docs/DEBUG.md`.
