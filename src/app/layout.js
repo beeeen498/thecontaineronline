@@ -13,7 +13,7 @@ import { CartProvider } from "@/contexts/CartContext";
 import { CustomerProvider } from "@/contexts/CustomerContext";
 import LanguageGate from "@/components/selectLanguage/LanguageGate";
 import TopBar from "@/components/shared/Nav/TopBar";
-import { Analytics } from "@vercel/analytics/next";
+import SiteAnalytics from "@/components/shared/SiteAnalytics/SiteAnalytics";
 import Script from "next/script"; // accessibility
 import "@/styles/globals.scss";
 
@@ -101,7 +101,7 @@ export default async function RootLayout({ children }) {
             </CustomerProvider>
           </CartProvider>
         </LanguageProvider>
-        <Analytics />
+        <SiteAnalytics />
         <Script
           src="https://negishot.co.il/cdn/widget.php?code=NGS_BED41AC79FEC"
           strategy="afterInteractive"
