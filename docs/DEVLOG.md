@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: stock check before payment (#17)
+- **What:** when "Pay" is clicked, the server checks live Shopify stock for every cart item; if one has sold, the shopper sees "an item in your cart has just sold out" (Hebrew + English) and no draft or payment is started.
+- **Files:** `src/lib/shopifyQueries.js`, `src/app/actions/createHypPayment.js` (+ test), `src/components/checkout/CheckoutPage/CheckoutPage.jsx`.
+- **Why:** a cart saved days ago could still pay for an item that had since sold.
+
 ## 2026-12-08: payment check fails when data is missing (#19)
 - **What:** after payment, the order is only created if the draft has the `hyp-pending` tag, a known currency, and a stored amount equal to the paid amount. A missing amount used to pass the check.
 - **Files:** `src/lib/paymentMatch.js` (+ test), `src/app/actions/handlePaymentSuccess.js`, `src/lib/shopifyAdmin.js` (draft lookup also reads tags).

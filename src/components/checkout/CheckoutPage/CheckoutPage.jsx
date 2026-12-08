@@ -49,6 +49,7 @@ const TEXT = {
     invalid: "Please check this field",
     fixErrors: "Please check the highlighted fields.",
     failed: "Couldn't start checkout. Please try again or contact us.",
+    outOfStock: "An item in your cart has just sold out. Please remove it from the cart and try again.",
     captcha: "The security check isn't finished yet. Please wait a few seconds and try again.",
     captchaFailed: "The security check couldn't load. Please refresh the page, or contact us.",
     rateLimited: "Too many tries. Please wait a few minutes and try again.",
@@ -81,6 +82,7 @@ const TEXT = {
     invalid: "נא לבדוק את השדה",
     fixErrors: "נא לבדוק את השדות המסומנים.",
     failed: "לא ניתן להתחיל את התשלום כרגע. נסו שוב או צרו קשר.",
+    outOfStock: "פריט בעגלה שלך נמכר הרגע. נא להסיר אותו מהעגלה ולנסות שוב.",
     captcha: "בדיקת האבטחה עוד לא הסתיימה. נא להמתין כמה שניות ולנסות שוב.",
     captchaFailed: "לא ניתן היה לטעון את בדיקת האבטחה. נא לרענן את הדף, או לפנות אלינו.",
     rateLimited: "יותר מדי ניסיונות. נא להמתין כמה דקות ולנסות שוב.",
@@ -253,6 +255,8 @@ export default function CheckoutPage() {
         setFormError(t.captcha);
       } else if (result.error === "rate_limited") {
         setFormError(t.rateLimited);
+      } else if (result.error === "out_of_stock") {
+        setFormError(t.outOfStock);
       } else {
         console.error("Checkout error:", result.error);
         setFormError(t.failed);

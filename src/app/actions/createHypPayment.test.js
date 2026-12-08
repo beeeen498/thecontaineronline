@@ -18,7 +18,7 @@ vi.mock("@/lib/shopifyQueries", () => ({
     lines: { edges: [{ node: { merchandise: { id: "gid://shopify/ProductVariant/1" }, quantity: 1 } }] },
   })),
   getVariantPricing: vi.fn(async () => ({
-    "gid://shopify/ProductVariant/1": { names: { Hebrew: "פריט בדיקה", English: "Test item" }, israelPrice: 89, globalPrice: 25 },
+    "gid://shopify/ProductVariant/1": { names: { Hebrew: "פריט בדיקה", English: "Test item" }, inStock: 1, israelPrice: 89, globalPrice: 25 },
   })),
   getCustomer: vi.fn(),
 }));
@@ -28,6 +28,7 @@ vi.mock("@/lib/shopifyAdmin", () => ({
 
 const { createHypPayment } = await import("./createHypPayment");
 const { createDraftOrder } = await import("@/lib/shopifyAdmin");
+const { getVariantPricing } = await import("@/lib/shopifyQueries");
 
 const checkout = (turnstileToken, language = "English") =>
   createHypPayment({
@@ -86,5 +87,16 @@ describe("createHypPayment item names", () => {
   it("sends the English name to English shoppers", async () => {
     await checkout("human", "English");
     expect(sentInfo()).toBe("1 × Test item");
+  });
+});
+
+// A cart saved days ago may hold an item that has since sold (#17)
+describe("createHypPayment stock check", () => {
+  it("refuses an item that sold out, with no draft order", async () => {
+    vi.mocked(getVariantPricing).mockResolvedValueOnce({
+      "gid://shopify/ProductVariant/1": { names: { Hebrew: "א", English: "A" }, inStock: 0, israelPrice: 89, globalPrice: 25 },
+    });
+    expect(await checkout("human")).toEqual({ success: false, error: "out_of_stock" });
+    expect(createDraftOrder).not.toHaveBeenCalled();
   });
 });
