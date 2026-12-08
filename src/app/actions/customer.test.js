@@ -12,14 +12,14 @@ vi.mock("@/lib/shopifyQueries", () => {
   const fail = async () => {
     throw new Error("GraphQL error: internal details");
   };
-  return { customerAccessTokenCreate: vi.fn(fail), customerCreate: vi.fn(fail), getCustomer: vi.fn(fail) };
+  return { customerAccessTokenCreate: vi.fn(fail), customerCreate: vi.fn(fail), getCustomer: vi.fn(fail), customerResetByUrl: vi.fn() };
 });
 
 vi.mock("@/lib/shopifyAdmin", () => ({ deleteCustomer: vi.fn() }));
 vi.mock("@/lib/email", () => ({ sendShopEmail: vi.fn() }));
 
-const { loginCustomer, registerCustomer, updateCurrentCustomer, deleteCustomerAccount } = await import("./customer");
-const { getCustomer, customerAccessTokenCreate } = await import("@/lib/shopifyQueries");
+const { loginCustomer, registerCustomer, updateCurrentCustomer, deleteCustomerAccount, resetCustomerPassword } = await import("./customer");
+const { getCustomer, customerAccessTokenCreate, customerResetByUrl } = await import("@/lib/shopifyQueries");
 const { sendShopEmail } = await import("@/lib/email");
 const TOO_MANY = "Too many tries. Please wait a few minutes and try again.";
 
@@ -61,5 +61,40 @@ describe("account limits", () => {
     getCustomer.mockResolvedValue({ id: "gid://shopify/Customer/9", email: "a@b.co", orders: { edges: [{}] } });
     for (let i = 0; i < 3; i++) expect(await deleteCustomerAccount()).toEqual({ success: false, requested: true });
     expect(sendShopEmail).toHaveBeenCalledOnce();
+  });
+});
+
+describe("password reset", () => {
+  const link = "https://ahuqq5-af.myshopify.com/account/reset/1/abc";
+
+  it("checks the link and password before asking Shopify", async () => {
+    visitorIp = "4.4.4.1";
+    expect(await resetCustomerPassword({ resetUrl: "https://evil.example/account/reset/1/x", password: "Abcd1" }))
+      .toEqual({ success: false, error: "Invalid reset link" });
+    expect(await resetCustomerPassword({ resetUrl: link, password: "weak" }))
+      .toEqual({ success: false, error: "Password does not meet requirements" });
+    expect(customerResetByUrl).not.toHaveBeenCalled();
+  });
+
+  it("passes on Shopify's answer, and never asks for a login key", async () => {
+    visitorIp = "4.4.4.2";
+    customerResetByUrl.mockResolvedValueOnce({ customerUserErrors: [{ message: "Token expired" }] });
+    expect(await resetCustomerPassword({ resetUrl: link, password: "Abcd1" })).toEqual({ success: false, error: "Token expired" });
+    customerResetByUrl.mockResolvedValueOnce({ customerUserErrors: [] });
+    expect(await resetCustomerPassword({ resetUrl: link, password: "Abcd1" })).toEqual({ success: true });
+    expect(customerResetByUrl).toHaveBeenLastCalledWith(link, "Abcd1");
+  });
+
+  it("hides technical errors", async () => {
+    visitorIp = "4.4.4.3";
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    customerResetByUrl.mockRejectedValueOnce(new Error("GraphQL error: internal details"));
+    expect(await resetCustomerPassword({ resetUrl: link, password: "Abcd1" })).toEqual({ success: false });
+  });
+
+  it("allows 5 tries per visitor per 10 minutes", async () => {
+    visitorIp = "4.4.4.4";
+    for (let i = 0; i < 5; i++) await resetCustomerPassword({ resetUrl: "bad", password: "x" });
+    expect(await resetCustomerPassword({ resetUrl: link, password: "Abcd1" })).toEqual({ success: false, error: TOO_MANY });
   });
 });

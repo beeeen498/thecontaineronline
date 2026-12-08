@@ -7,7 +7,10 @@ import {
   customerAccessTokenDelete,
   getCustomer,
   customerUpdate,
+  customerResetByUrl,
 } from "@/lib/shopifyQueries";
+import { isShopResetUrl } from "@/lib/resetUrl";
+import { isPasswordValid } from "@/lib/passwordRules";
 import { deleteCustomer } from "@/lib/shopifyAdmin";
 import { sendShopEmail } from "@/lib/email";
 import { CUSTOMER_COOKIE as COOKIE } from "@/lib/session";
@@ -18,6 +21,7 @@ import { clientIp, createRateLimiter } from "@/lib/rateLimit";
 const TEN_MINUTES = 10 * 60 * 1000;
 const loginLimited = createRateLimiter({ windowMs: TEN_MINUTES, max: 10 });
 const registerLimited = createRateLimiter({ windowMs: TEN_MINUTES, max: 5 });
+const resetLimited = createRateLimiter({ windowMs: TEN_MINUTES, max: 5 });
 const deletionEmailLimited = createRateLimiter({ windowMs: 24 * 60 * 60 * 1000, max: 1 });
 // Shown as is in English; the pages translate it to Hebrew
 const TOO_MANY_TRIES = "Too many tries. Please wait a few minutes and try again.";
@@ -123,6 +127,26 @@ export async function registerCustomer({ firstName, lastName, email, password } 
     return login.success ? login : { success: false, error: "Registration failed" };
   } catch (err) {
     console.error("Register error:", err.message);
+    return { success: false };
+  }
+}
+
+// ─── Reset password (link from Shopify's email) ──────────────
+// Checks the link and the password rules here, on the server, then
+// asks Shopify. No login afterwards: the page sends the customer to
+// the login page (decided 2026-12-08, #83).
+export async function resetCustomerPassword({ resetUrl, password } = {}) {
+  if (resetLimited(await visitorIp())) return { success: false, error: TOO_MANY_TRIES };
+  if (!isShopResetUrl(resetUrl)) return { success: false, error: "Invalid reset link" };
+  if (!isString(password, 200) || !isPasswordValid(password)) {
+    return { success: false, error: "Password does not meet requirements" };
+  }
+  try {
+    const result = await customerResetByUrl(resetUrl, password);
+    const error = firstError(result?.customerUserErrors);
+    return error ? { success: false, error } : { success: true };
+  } catch (err) {
+    console.error("Password reset error:", err.message);
     return { success: false };
   }
 }
