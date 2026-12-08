@@ -482,7 +482,7 @@ export const getProductsForVariants = async (variantIds) => {
 };
 
 // ─── Checkout pricing ─────────────────────────────────────────
-// Returns { [variantId]: { israelPrice, globalPrice, names } } using the
+// Returns { [variantId]: { israelPrice, globalPrice, names, inStock } } using the
 // same price rules as the storefront display. Used server-side only.
 export const getVariantPricing = async (variantIds) => {
   const { data } = await client.request(
@@ -492,6 +492,8 @@ export const getVariantPricing = async (variantIds) => {
         ... on ProductVariant {
           id
           title
+          availableForSale
+          quantityAvailable
           product {
             title
             priceRange {
@@ -527,6 +529,8 @@ export const getVariantPricing = async (variantIds) => {
         Hebrew: `${hebrewname?.value || title}${variant}`,
         English: `${englishname?.value || title}${variant}`,
       },
+      // How many can be bought now (no limit when Shopify doesn't count stock)
+      inStock: node.availableForSale ? (node.quantityAvailable ?? Infinity) : 0,
       israelPrice: parseIsraelPrice(node.product.priceRange.minVariantPrice.amount),
       globalPrice: parseGlobalPrice(node.product.globalprice?.value),
     };

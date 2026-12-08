@@ -104,6 +104,10 @@ export async function createHypPayment({ cartId, language, details: rawDetails, 
     let amount = 0;
     const summary = [];
     for (const line of lines) {
+      // Live stock: a cart saved days ago may hold an item that has sold
+      if (!(line.quantity <= (pricing[line.variantId]?.inStock ?? 0))) {
+        return { success: false, error: "out_of_stock" };
+      }
       const price = pricing[line.variantId]?.[priceKey];
       if (!price || price <= 0) {
         return { success: false, error: "missing_price" };
