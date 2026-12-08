@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   customerCreate,
   customerAccessTokenCreate,
@@ -11,6 +11,20 @@ import {
 import { deleteCustomer } from "@/lib/shopifyAdmin";
 import { sendShopEmail } from "@/lib/email";
 import { CUSTOMER_COOKIE as COOKIE } from "@/lib/session";
+import { clientIp, createRateLimiter } from "@/lib/rateLimit";
+
+// ─── Limits (per visitor IP; deletion emails per customer) ───
+// Shopify also limits logins; these stop scripted floods early.
+const TEN_MINUTES = 10 * 60 * 1000;
+const loginLimited = createRateLimiter({ windowMs: TEN_MINUTES, max: 10 });
+const registerLimited = createRateLimiter({ windowMs: TEN_MINUTES, max: 5 });
+const deletionEmailLimited = createRateLimiter({ windowMs: 24 * 60 * 60 * 1000, max: 1 });
+// Shown as is in English; the pages translate it to Hebrew
+const TOO_MANY_TRIES = "Too many tries. Please wait a few minutes and try again.";
+
+async function visitorIp() {
+  return clientIp(await headers());
+}
 
 // ─── Customer session (server only) ───────────────────────────
 // The Shopify customer access token lives in an httpOnly cookie, so
@@ -70,6 +84,7 @@ export async function adoptLegacyToken(token) {
 
 // ─── Login ────────────────────────────────────────────────────
 export async function loginCustomer({ email, password } = {}) {
+  if (loginLimited(await visitorIp())) return { success: false, error: TOO_MANY_TRIES };
   if (!isString(email, 200) || !isString(password, 200)) {
     return { success: false, error: "Login failed" };
   }
@@ -91,6 +106,7 @@ export async function loginCustomer({ email, password } = {}) {
 
 // ─── Register (then log in) ──────────────────────────────────
 export async function registerCustomer({ firstName, lastName, email, password } = {}) {
+  if (registerLimited(await visitorIp())) return { success: false, error: TOO_MANY_TRIES };
   if (
     !isString(firstName, 100) ||
     !isString(lastName, 100) ||
@@ -165,7 +181,8 @@ export async function deleteCustomerAccount() {
     }
 
     // has orders, or Shopify refused → ask the shop to handle it
-    await requestDeletion(customer);
+    // (one email per customer per day, however often they click)
+    if (!deletionEmailLimited(customer.id)) await requestDeletion(customer);
     return { success: false, requested: true };
   } catch (err) {
     console.error("Delete account error:", err.message);

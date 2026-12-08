@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: limits on account actions (#27)
+- **What:** 10 login tries and 5 sign-ups per visitor per 10 minutes ("too many tries", translated on the Hebrew pages); the "delete my account" request email is sent at most once per customer per day. In-memory, like the checkout limit (ADR 0002).
+- **Files:** `src/app/actions/customer.js` (+ test), `LoginPage.jsx`, `RegisterPage.jsx`.
+- **Why:** 2026-11-30 review: unlimited tries, and repeated clicks sent repeated emails.
+
 ## 2026-12-08: password-reset link check (#27)
 - **What:** the "set a new password" page only accepts reset addresses on this shop (Shopify store domain or thecontaineronline.com, path `/account/reset/`); anything else shows "Invalid link".
 - **Files:** `src/lib/resetUrl.js` (+ test), `src/components/account/ConfirmResetPage/ConfirmResetPage.jsx`, `e2e/reset-link.spec.js`.
