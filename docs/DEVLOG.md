@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: Hebrew password boxes (#81)
+- **What:** password boxes type left to right (like email) on login, sign-up, reset and account pages; the 👁 button room only on boxes that have it.
+- **Files:** `LoginPage`, `RegisterPage`, `ConfirmResetPage` (jsx + scss), `AccountPage.jsx`, `e2e/hebrew-password-boxes.spec.js`, `docs/DEBUG.md`.
+- **Why:** reported by Ben: gap in the Hebrew email box, password typed from the right.
+
 ## 2026-12-08: account page split up (#28)
 - **What:** `AccountPage.jsx` 509 → 92 lines: `OrderHistory`, `UpdateEmailForm`, `UpdatePasswordForm`, `AccountActions` (log out, delete), each with its own state. Styles unchanged (`AccountPage.scss`). Small difference: text typed in the settings forms is now cleared when switching to the Orders tab and back.
 - **Files:** `src/components/account/{AccountPage,OrderHistory,UpdateEmailForm,UpdatePasswordForm,AccountActions}/`.

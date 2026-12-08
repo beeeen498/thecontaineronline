@@ -90,7 +90,6 @@
     font-size: 1rem; // 16px: smaller makes iPhone zoom in on focus
     border: 1px solid $color-border;
     padding: $spacing-sm $spacing-md;
-    padding-right: $spacing-xl;
     outline: none;
     width: 100%;
     box-sizing: border-box;
@@ -99,12 +98,12 @@
     &:focus {
       border-color: $color-black;
     }
+  }
 
-    // ─── RTL ──────────────────────────────────────────────
-    [dir="rtl"] & {
-      padding-right: $spacing-sm;
-      padding-left: $spacing-xl;
-    }
+  // ─── Box with the 👁 button: room for it on the right ──────
+  // (the wrapper is always dir="ltr", like the typed password)
+  &__input-wrapper &__input {
+    padding-right: $spacing-xl;
   }
 
   // ─── Password Toggle ──────────────────────────────────────
@@ -122,12 +121,6 @@
 
     &:hover {
       color: $color-black;
-    }
-
-    // ─── RTL ──────────────────────────────────────────────
-    [dir="rtl"] & {
-      right: auto;
-      left: $spacing-sm;
     }
   }
 

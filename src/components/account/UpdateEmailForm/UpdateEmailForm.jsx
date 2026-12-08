@@ -107,6 +107,7 @@ export default function UpdateEmailForm() {
           name="emailPassword"
           className="account-page__input"
           type="password"
+          dir="ltr"
           value={emailPassword}
           onChange={(e) => setEmailPassword(e.target.value)}
           autoComplete="current-password"

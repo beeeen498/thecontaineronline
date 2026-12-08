@@ -115,12 +115,13 @@ export default function ConfirmResetPage() {
             <label className="confirm-reset-page__label" htmlFor="confirm-reset-page-password">
               {isHebrew ? 'סיסמה חדשה' : 'New Password'}
             </label>
-            <div className="confirm-reset-page__input-wrapper">
+            <div className="confirm-reset-page__input-wrapper" dir="ltr">
               <input
                 id="confirm-reset-page-password"
                 name="password"
                 className="confirm-reset-page__input"
                 type={showPassword ? 'text' : 'password'}
+                dir="ltr"
                 value={password}
                 onFocus={() => setPasswordFocused(true)}
                 onBlur={() => setPasswordFocused(false)}
@@ -154,6 +155,7 @@ export default function ConfirmResetPage() {
               name="confirmPassword"
               className="confirm-reset-page__input"
               type={showPassword ? 'text' : 'password'}
+              dir="ltr"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               autoComplete="new-password"

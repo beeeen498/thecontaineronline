@@ -77,13 +77,6 @@
     width: 100%;
     box-sizing: border-box;
     transition: border-color 0.2s ease;
-    padding-right: $spacing-xl;
-
-    // ─── RTL — padding on left side ─────────────────────
-    [dir="rtl"] & {
-      padding-right: $spacing-sm;
-      padding-left: $spacing-xl;
-    }
 
     &:focus {
       border-color: $color-black;
@@ -95,18 +88,15 @@
     position: relative;
     display: flex;
     align-items: center;
-
-    // ─── RTL — move toggle to left side ─────────────────
-    [dir="rtl"] & {
-      .login-page__password-toggle,
-      .register-page__password-toggle {
-        right: auto;
-        left: $spacing-sm;
-      }
-    }
   }
 
   // ─── Password Toggle ──────────────────────────────────────────
+  // ─── Box with the 👁 button: room for it on the right ──────
+  // (the wrapper is always dir="ltr", like the typed password)
+  &__input-wrapper &__input {
+    padding-right: $spacing-xl;
+  }
+
   &__password-toggle {
     position: absolute;
     right: $spacing-sm;

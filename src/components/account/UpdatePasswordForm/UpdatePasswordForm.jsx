@@ -78,6 +78,7 @@ export default function UpdatePasswordForm() {
           name="currentPassword"
           className="account-page__input"
           type="password"
+          dir="ltr"
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
           autoComplete="current-password"
@@ -93,6 +94,7 @@ export default function UpdatePasswordForm() {
           name="newPassword"
           className="account-page__input"
           type="password"
+          dir="ltr"
           value={newPassword}
           onFocus={() => setPasswordFocused(true)}
           onBlur={() => setPasswordFocused(false)}
@@ -113,6 +115,7 @@ export default function UpdatePasswordForm() {
           name="confirmNewPassword"
           className="account-page__input"
           type="password"
+          dir="ltr"
           value={confirmNewPassword}
           onChange={(e) => setConfirmNewPassword(e.target.value)}
           autoComplete="new-password"

@@ -139,12 +139,13 @@ export default function RegisterPage() {
             <label className="register-page__label" htmlFor="register-page-password">
               {isHebrew ? "סיסמה" : "Password"}
             </label>
-            <div className="register-page__input-wrapper">
+            <div className="register-page__input-wrapper" dir="ltr">
               <input
                 id="register-page-password"
                 name="password"
                 className="register-page__input"
                 type={showPassword ? "text" : "password"}
+                dir="ltr"
                 value={password}
                 onFocus={() => setPasswordFocused(true)}
                 onBlur={() => setPasswordFocused(false)}

@@ -108,12 +108,13 @@ export default function LoginPage() {
             <label className="login-page__label" htmlFor="login-page-password">
               {isHebrew ? "סיסמה" : "Password"}
             </label>
-            <div className="login-page__input-wrapper">
+            <div className="login-page__input-wrapper" dir="ltr">
               <input
                 id="login-page-password"
                 name="password"
                 className="login-page__input"
                 type={showPassword ? "text" : "password"}
+                dir="ltr"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
