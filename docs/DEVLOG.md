@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: product address check (#27)
+- **What:** `/item/<...>` addresses that can't be a Shopify handle (letters in any language, digits, dashes) get "not found" without a Shopify request or a cache entry. Corrected a wrong comment: missing products return status 200 with `noindex`, because the product page's `loading.js` starts the response first (Next.js docs, loading.js → Status codes).
+- **Files:** `src/lib/productHandle.js` (+ test), `src/lib/catalog.js`, `src/app/item/[handle]/page.js`, `e2e/item-handle.spec.js`.
+- **Why:** 2026-11-30 review: junk addresses cost a Shopify request each.
+
 ## 2026-12-08: private links kept out of analytics (#27)
 - **What:** Vercel Analytics gets `/checkout/success` and `/account/reset/confirm` without the part after `?` (Hyp payment details, Shopify reset link), via `beforeSend`. The success page's address is not cleared after reading: refreshing the page relies on it.
 - **Files:** `src/lib/analytics.js` (+ test), `src/components/shared/SiteAnalytics/SiteAnalytics.jsx`, `src/app/layout.js`.
