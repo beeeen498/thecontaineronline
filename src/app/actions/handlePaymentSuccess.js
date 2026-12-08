@@ -1,6 +1,7 @@
 "use server";
 
 import { getDraftOrder, completeDraftOrder } from "@/lib/shopifyAdmin";
+import { paymentMatchesDraft } from "@/lib/paymentMatch";
 
 const HYP_BASE_URL = "https://pay.hyp.co.il/p/";
 const TERMINAL = process.env.HYP_TERMINAL_NUMBER;
@@ -70,10 +71,12 @@ export async function confirmHypPayment(redirectParams) {
     const attrs = Object.fromEntries(
       draftOrder.customAttributes.map(({ key, value }) => [key, value]),
     );
-    const expected = parseFloat(attrs.hyp_amount);
-    const paid = parseFloat(redirectParams.Amount);
-    if (!Number.isFinite(paid) || Math.abs(paid - expected) > 0.01) {
-      console.error("Amount mismatch for order", orderId, { expected, paid });
+    if (!paymentMatchesDraft(draftOrder, redirectParams.Amount)) {
+      console.error("Payment doesn't match order", orderId, {
+        expected: attrs.hyp_amount,
+        currency: attrs.hyp_currency,
+        paid: redirectParams.Amount,
+      });
       return { success: false };
     }
 

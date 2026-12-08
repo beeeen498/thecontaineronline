@@ -2,6 +2,16 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: payment check fails when data is missing (#19)
+- **What:** after payment, the order is only created if the draft has the `hyp-pending` tag, a known currency, and a stored amount equal to the paid amount. A missing amount used to pass the check.
+- **Files:** `src/lib/paymentMatch.js` (+ test), `src/app/actions/handlePaymentSuccess.js`, `src/lib/shopifyAdmin.js` (draft lookup also reads tags).
+- **Why:** a safety check must fail, not pass, when data is missing.
+
+## 2026-12-08: Hyp shows the product name in the shopper's language (#50)
+- **What:** checkout sends Hyp the `hebrewname` / `englishname` metafield (Title if empty) instead of the Shopify Title, which is always English.
+- **Files:** `src/lib/shopifyQueries.js`, `src/app/actions/createHypPayment.js` (+ test).
+- **Why:** Hebrew shoppers saw the English name on the payment page.
+
 ## 2026-12-07: checkout bot protection
 - **What:** checkout now needs Cloudflare's "are you human" check (same as the contact form) and allows 5 checkouts per visitor per 10 minutes, checked before any Shopify draft order is created. The daily draft clean-up now reads all old drafts (250 per page) instead of the first 50; reading and deleting share a 50 s time limit, and it logs what's left. The logs name the missing key when only one of the two Cloudflare keys is set. CI builds with Cloudflare's "always fails" test keys, so the browser bot-check test runs there. Vercel Preview uses the "always passes" test keys (Cloudflare only allows the live domain); the live site refuses checkouts if it ever runs with a test key. Both forms explain when the check can't load. Issue #48, ADR 0002.
 - **Files:** `src/lib/rateLimit.js` (+ test, now shared with the contact form), `src/app/actions/createHypPayment.js` (+ test), `src/app/actions/sendEmail.js`, `src/components/checkout/CheckoutPage/CheckoutPage.jsx`, `src/lib/turnstile.js` (+ test), `src/components/shared/Turnstile/Turnstile.jsx`, `src/components/home/ContactUs/ContactUs.jsx`, `src/translations/index.js`, `e2e/contact-form.spec.js`, `src/lib/draftCleanup.js` (+ tests), `src/lib/shopifyAdmin.js`, `src/app/api/cron/cleanup-drafts/route.js`, `e2e/checkout-bot-check.spec.js`, `.github/workflows/ci.yml`, README, `docs/DEBUG.md`, `docs/decisions/0002-checkout-bot-protection.md`.
