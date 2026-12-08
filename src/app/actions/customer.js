@@ -144,7 +144,13 @@ export async function resetCustomerPassword({ resetUrl, password } = {}) {
   try {
     const result = await customerResetByUrl(resetUrl, password);
     const error = firstError(result?.customerUserErrors);
-    return error ? { success: false, error } : { success: true };
+    if (error) return { success: false, error };
+    // Success only when Shopify names the customer (#85: an empty answer isn't success)
+    if (!result?.customer?.id) {
+      console.error("Password reset error: Shopify returned no customer");
+      return { success: false };
+    }
+    return { success: true };
   } catch (err) {
     console.error("Password reset error:", err.message);
     return { success: false };

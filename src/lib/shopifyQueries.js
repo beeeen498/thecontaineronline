@@ -679,10 +679,13 @@ export const customerRecover = async (email) => {
 // Server only (src/app/actions/customer.js). Doesn't ask for a login
 // key: after a reset the customer logs in again.
 export const customerResetByUrl = async (resetUrl, password) => {
-  const { data } = await client.request(
+  const { data, errors } = await client.request(
     `
     mutation customerResetByUrl($resetUrl: URL!, $password: String!) {
       customerResetByUrl(resetUrl: $resetUrl, password: $password) {
+        customer {
+          id
+        }
         customerUserErrors {
           code
           field
@@ -695,8 +698,9 @@ export const customerResetByUrl = async (resetUrl, password) => {
       variables: { resetUrl, password },
     },
   );
-
-  return data.customerResetByUrl;
+  // This client returns Shopify's errors instead of throwing (#85)
+  if (errors) throw new Error(`Shopify reset failed: ${errors.message || "unknown error"}`);
+  return data?.customerResetByUrl;
 };
 
 // ─── Update Customer ──────────────────────────────────────────

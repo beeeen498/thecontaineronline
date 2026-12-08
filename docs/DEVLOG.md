@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: expired reset links show an error again (#85)
+- **What:** the reset only counts as done when Shopify returns the customer; Shopify errors are no longer ignored.
+- **Files:** `src/lib/shopifyQueries.js`, `src/app/actions/customer.js` (+ tests), `docs/DEBUG.md`.
+- **Why:** #84 told customers with an expired link that the reset worked.
+
 ## 2026-12-08: password reset through the server (#83)
 - **What:** the "new password" page now calls a server action, `resetCustomerPassword`, like login does: the link and password rules are checked on the server, 5 tries per visitor per 10 minutes, and Shopify is asked without requesting a login key (none reaches the browser). After a reset the customer still goes to the login page (Ben's choice).
 - **Files:** `src/app/actions/customer.js` (+ tests), `src/lib/shopifyQueries.js`, `ConfirmResetPage.jsx`, `e2e/reset-link.spec.js`.
