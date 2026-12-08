@@ -18,6 +18,7 @@ import {
 } from "@/lib/checkoutDetails";
 import "./CheckoutPage.scss";
 import { formatPrice, currencyFor } from "@/lib/price";
+import { cartItems, cartTotal } from "@/lib/cartItems";
 
 // Cloudflare Turnstile site key (public). Not set → no human check.
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -188,29 +189,9 @@ export default function CheckoutPage() {
     return [israel, ...list.filter((c) => c.code !== "IL")];
   }, [isHebrew]);
 
-  // ─── Cart lines with our prices ───────────────────────────
-  const lines = cart?.lines?.edges || [];
-  const items = lines.map(({ node: line }) => {
-    const matched = products.find((p) =>
-      p.variants?.some((v) => v.id === line.merchandise.id),
-    );
-    const title = isHebrew
-      ? matched?.hebrewName || line.merchandise.product.title
-      : matched?.englishName || line.merchandise.product.title;
-    const price = isHebrew ? matched?.israelPrice : matched?.globalPrice;
-    return {
-      id: line.id,
-      title,
-      variant:
-        line.merchandise.title !== "Default Title" ? line.merchandise.title : "",
-      quantity: line.quantity,
-      image:
-        matched?.images?.[0] ||
-        line.merchandise.product.images?.edges?.[0]?.node?.url,
-      lineTotal: price ? price * line.quantity : null,
-    };
-  });
-  const total = items.reduce((sum, item) => sum + (item.lineTotal || 0), 0);
+  // ─── Cart items with our prices (src/lib/cartItems.js) ────
+  const items = cartItems(cart, products, language);
+  const total = cartTotal(items);
   const formatMoney = (n) => formatPrice(n, currencyFor(language));
 
   // ─── Form handlers ────────────────────────────────────────
@@ -308,7 +289,7 @@ export default function CheckoutPage() {
     );
   }
 
-  if (lines.length === 0) {
+  if (items.length === 0) {
     return (
       <div className={pageClass}>
         <div className="checkout__empty">

@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: cart items worked out in one place (#28)
+- **What:** the cart drawer and checkout page both matched cart lines to products (name, price, picture, stock) with their own copies of the code; now one function, `cartItems` / `cartTotal`.
+- **Files:** `src/lib/cartItems.js` (+ test), `CartDrawer.jsx`, `CheckoutPage.jsx`.
+- **Why:** code cleanup, step 3: one place to fix cart display bugs.
+
 ## 2026-12-08: one loading screen for Art and Fashion (#28)
 - **What:** the two identical store loading screens (code + 87-line styles) are now one component; each route's `loading.js` re-exports it.
 - **Files:** `src/components/store/StoreLoading/` (new), `src/app/art/loading.js`, `src/app/fashion/loading.js`.
