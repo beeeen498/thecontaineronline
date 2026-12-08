@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: password-reset link check (#27)
+- **What:** the "set a new password" page only accepts reset addresses on this shop (Shopify store domain or thecontaineronline.com, path `/account/reset/`); anything else shows "Invalid link".
+- **Files:** `src/lib/resetUrl.js` (+ test), `src/components/account/ConfirmResetPage/ConfirmResetPage.jsx`, `e2e/reset-link.spec.js`.
+- **Why:** 2026-11-30 review: the page accepted any address.
+
 ## 2026-12-08: account errors without technical text (#27)
 - **What:** login, sign-up and account updates no longer send Shopify's raw error text to the page on unexpected failures; it's logged, and the page shows its own plain message.
 - **Files:** `src/app/actions/customer.js` (+ test).

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { customerResetByUrl } from '@/lib/shopifyQueries';
+import { isShopResetUrl } from '@/lib/resetUrl';
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
 import './ConfirmResetPage.scss';
 
@@ -17,7 +18,9 @@ export default function ConfirmResetPage() {
   const isHebrew = language === 'Hebrew';
   const router = useRouter();
   const searchParams = useSearchParams();
-  const resetUrl = searchParams.get('reset_url');
+  // Only this shop's reset addresses (src/lib/resetUrl.js)
+  const rawResetUrl = searchParams.get('reset_url');
+  const resetUrl = isShopResetUrl(rawResetUrl) ? rawResetUrl : null;
 
   // ─── Form State ───────────────────────────────────────
   const [password, setPassword] = useState('');
