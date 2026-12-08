@@ -2,6 +2,11 @@
 
 Short dated entries: what changed, which files, why. Newest first.
 
+## 2026-12-08: CI runs once per change (#63)
+- **What:** CI runs on pull requests and on pushes to `main` only, instead of on every push too.
+- **Files:** `.github/workflows/ci.yml`.
+- **Why:** every push to a branch with a pull request ran the same checks twice.
+
 ## 2026-12-08: Hebrew is the main language (#60)
 - **What:** without a language cookie (new visitors, Google) the site is in Hebrew, right-to-left, with the picker on top. SEO meta tags follow the language (texts in translations → `seo`); product pages use the Hebrew name/description and ₪ in Google's product data. ADR 0003.
 - **Files:** `src/lib/language.js`, `src/contexts/LanguageContext.js`, `src/components/selectLanguage/LanguageGate.jsx`, `src/lib/seo.js` (+ test), `src/translations/index.js`, `src/app/layout.js`, page files (art, fashion, info, article, item, terms, privacy, not-found), `e2e/hebrew-default.spec.js`.
